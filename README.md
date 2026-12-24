@@ -1,6 +1,6 @@
 # Gider defteri
 
-Telefonda çalışan sade bir gider defteri. Kayıtlar yalnızca cihazın kendi tarayıcısında durur; hiçbir sunucuya gönderilmez ve bu depoda yer almaz. Ekstre görüntüleri de cihazın içinde okunur.
+Telefonda çalışan sade bir gider defteri. Kayıtlar yalnızca cihazın kendi tarayıcısında durur; hiçbir sunucuya gönderilmez ve bu depoda yer almaz. Yatırımların tutulduğu Kasa ayrı bir parolayla cihazda şifrelenir. Ekstre görüntüleri de cihazın içinde okunur.
 
 **iPhone'a kurma:** sayfayı Safari'de açın, Paylaş → Ana Ekrana Ekle.
 

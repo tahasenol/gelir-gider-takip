@@ -1,5 +1,5 @@
 /* Çevrimdışı açılış. Büyük ve değişmeyen dosyalar önbellekten, sayfa ve kurlar önce ağdan. Kayıtlar burada tutulmaz. */
-const N='defter-9',ILK=['./','brands.js','ekstre.js','hareket.js','yedek.js','simge/180.png','piyasa.js','yazi/yazi.css','manifest.webmanifest'];
+const N='defter-10',ILK=['./','brands.js','ekstre.js','hareket.js','yedek.js','kasa.js','simge/180.png','piyasa.js','yazi/yazi.css','manifest.webmanifest'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(N).then(c=>c.addAll(ILK)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('defter-')&&x!==N).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
