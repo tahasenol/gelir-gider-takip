@@ -694,7 +694,7 @@ const vwC=()=>{const i=Math.max(0,VW.findIndex(x=>x[0]===vw));$('vwB').innerHTML
 $('vwB').onclick=()=>{vw=VW[(vwC()+1)%VW.length][0];try{localStorage.setItem('defter1-grafik',vw)}catch{}vwC();wave();HR.an($(vw==='bilgisayar'?'pc':'wave'),{opacity:[0,1],transform:['translateY(8px)','none']},{duration:320})};
 
 let fi=-1;
-function flow(){const v=$('flow'),W=v.clientWidth,H=v.clientHeight;if(!W)return;const T=now(),K=key(T.y,T.m),M=Array.from({length:12},(_,i)=>byCat(month(K-12+i))),tot=M.map(b=>b.reduce((a,c)=>a+c,0)),mx=Math.max(...tot,1),S=tot.reduce((a,c)=>a+c,0);
+function flow(){const v=$('flow'),W=v.clientWidth,H=v.clientHeight;if(W<140)return;const T=now(),K=key(T.y,T.m),M=Array.from({length:12},(_,i)=>byCat(month(K-12+i))),tot=M.map(b=>b.reduce((a,c)=>a+c,0)),mx=Math.max(...tot,1),S=tot.reduce((a,c)=>a+c,0);
   let O=0;for(let i=0;i<12;i++)O+=sum(month(K-24+i));
   const pp=innerWidth>=960?30:20,st=(W-2*pp)/12,X=i=>pp+(i+.5)*st,base=H-28,Y=a=>base-a/mx*(base-10),lbl=i=>AY[(K-12+i)%12];
   $('seG').hidden=fi<0;if(fi>=0){const k=K-12+fi,a=cat<0?tot[fi]:M[fi][cat],top=M[fi].indexOf(Math.max(...M[fi]));$('seT').textContent=`${lbl(fi)} ${k/12|0}`+(cat<0?'':`, ${C[cat][0]}`);HR.roll($('seN'),tl(a),fi>=0);$('seS').textContent=!tot[fi]?'harcama yok':cat<0?`en büyük kalem ${C[top][0]}, ${tl(M[fi][top])}`:`ayın ${pct(a/tot[fi]*100)} kadarı`}
