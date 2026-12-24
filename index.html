@@ -861,6 +861,10 @@ const hot=window.claude?.hot;hot?.snapshot?.(()=>$('dlg').open&&!edit?{f:[$('fa'
 hot?.ready?.(d=>{if(d?.f){open();const[a,n,c,r,t,k]=d.f;$('fa').value=a;$('fn').value=n;pick(c);$({0:'fr0',m:'frm',t:'frt'}[r]).checked=true;$('fd').value=t;$('fk').value=k;touched=true;hint()}});
 }
 </script>
-<script>if('serviceWorker'in navigator&&location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker?.register('sw.js').catch(()=>{});navigator.storage?.persist?.().catch(()=>{})</script>
+<script>if('serviceWorker'in navigator&&location.protocol==='https:'||location.hostname==='localhost'){const S=navigator.serviceWorker;let r=null,son=Date.now(),yeni=false;const ilk=!S?.controller,t0=Date.now();
+/* Yeni sürüm gelince sayfa yenilenir: açılışta hemen, kullanım sırasında uygulamadan çıkılınca. Açık pencere, kilit ya da Kasa bölünmez */
+const yen=()=>{if(yeni&&!document.querySelector('dialog[open],#kl')&&!Kasa.acik()&&(document.hidden||Date.now()-t0<6e3)){yeni=false;location.reload()}};
+S?.register('sw.js',{updateViaCache:'none'}).then(x=>{r=x}).catch(()=>{});S?.addEventListener('controllerchange',()=>{if(ilk&&!yeni&&Date.now()-t0<3e4)return;yeni=true;yen()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)yen();else if(r&&Date.now()-son>6e4){son=Date.now();r.update().catch(()=>{})}})}navigator.storage?.persist?.().catch(()=>{})</script>
 </body>
 </html>
