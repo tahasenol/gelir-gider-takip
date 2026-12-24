@@ -1,1 +1,9 @@
-# gelir-gider-takip
+# Gider defteri
+
+Telefonda çalışan sade bir gider defteri. Kayıtlar yalnızca cihazın kendi tarayıcısında durur; hiçbir sunucuya gönderilmez ve bu depoda yer almaz. Ekstre görüntüleri de cihazın içinde okunur.
+
+**iPhone'a kurma:** sayfayı Safari'de açın, Paylaş → Ana Ekrana Ekle.
+
+Kurlar her gün `kur.py` ile yenilenir (kaynak: npm `@fawazahmed0/currency-api`).
+
+Lisans ve kaynaklar: Simple Icons (CC0), Arcticons (CC BY-SA 4.0, uyarlandı), Tesseract.js (Apache-2.0), Inter Tight ve IBM Plex Mono (OFL-1.1). Marka adları ve logoları sahiplerine aittir.

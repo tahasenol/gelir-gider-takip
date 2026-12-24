@@ -1,0 +1,36 @@
+# Her sabah kurları yeniler ve sayfayı günceller; elle değişiklikte de çalışır.
+name: Kurlar ve sayfa
+on:
+  push: {branches: [main]}
+  schedule: [{cron: '37 6 * * *'}, {cron: '37 12 * * *'}]
+  workflow_dispatch:
+permissions: {contents: write, pages: write, id-token: write}
+concurrency: {group: sayfa, cancel-in-progress: false}
+jobs:
+  yayin:
+    runs-on: ubuntu-latest
+    environment: {name: github-pages, url: '${{ steps.d.outputs.page_url }}'}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Kurları yenile
+        continue-on-error: true
+        run: |
+          mkdir -p "$RUNNER_TEMP/kur" && cd "$RUNNER_TEMP/kur"
+          npm view @fawazahmed0/currency-api versions --json > v.json
+          for s in $(python3 -I -c "import json;v=json.load(open('v.json'));v.sort(key=lambda s:[int(x) for x in s.split('.')]);print(v[-1],v[-2])"); do
+            npm pack --ignore-scripts "@fawazahmed0/currency-api@$s" > /dev/null
+          done
+          python3 -I "$GITHUB_WORKSPACE/kur.py" *.tgz "$GITHUB_WORKSPACE/piyasa.js"
+      - name: Değiştiyse kaydet
+        continue-on-error: true
+        run: |
+          git diff --quiet piyasa.js && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Günlük kurlar" piyasa.js && git push
+      - run: mkdir _s && cp -r *.html *.js *.webmanifest yazi simge _s/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: {path: _s}
+      - id: d
+        uses: actions/deploy-pages@v4
