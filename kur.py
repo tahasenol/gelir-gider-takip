@@ -1,7 +1,7 @@
 # Döviz, maden, kripto ve hisse değerlerini piyasa.js dosyasına yazar.
-# Kaynaklar: npm @fawazahmed0/currency-api (döviz, maden, kripto), Yahoo Finance (hisse, endeks).
+# Kaynaklar: npm @fawazahmed0/currency-api (döviz, maden, kripto), Yahoo Finance (hisse, endeks), TCMB sayfasındaki TÜİK tablosu (TÜFE).
 # Kullanım: python3 -I kur.py paket1.tgz paket2.tgz piyasa.js
-import json, sys, tarfile, time, urllib.parse, urllib.request
+import html, json, re, sys, tarfile, time, urllib.parse, urllib.request
 from datetime import datetime, timezone
 
 ONS = 31.1034768
@@ -31,12 +31,25 @@ def hisse(s):
             hata = e
     print('alınamadı', s, repr(hata)[:120])
 
+def tufe():
+    # TCMB'nin yayımladığı TÜİK tablosu: ay, yıllık %, aylık %
+    a = 'https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Enflasyon+Verileri/Tuketici+Fiyatlari'
+    s = urllib.request.urlopen(urllib.request.Request(a, headers={'User-Agent': 'Mozilla/5.0'}), timeout=20).read().decode('utf8', 'replace')
+    s = html.unescape(re.sub(r'<[^>]+>', ' ', s)); n = lambda x: float(x.replace(',', '.'))
+    m = {f'{y}-{a}': n(k) for a, y, _, k in re.findall(r'\b(\d\d)-(20\d\d)\s+(-?\d+[.,]\d+)\s+(-?\d+[.,]\d+)', s)}
+    assert len(m) > 24 and all(-5 < x < 25 for x in m.values()), f'tablo okunamadı ({len(m)} satır)'
+    return dict(sorted(m.items())[-72:])
+
 (once, o), (gun, v) = sorted((oku(p) for p in sys.argv[1:3]), key=lambda x: x[0])
 assert gun > once and all(abs(v[k] / o[k] - 1) < .35 for k in ('usd', 'eur', 'gau', 'btc')), 'şüpheli değişim'
 try:
-    s = open(sys.argv[3], encoding='utf8').read(); eski = json.loads(s[s.index('{'):s.rindex('}') + 1]).get('d', {})
+    s = open(sys.argv[3], encoding='utf8').read(); j0 = json.loads(s[s.index('{'):s.rindex('}') + 1]); eski = j0.get('d', {})
 except Exception:
-    eski = {}
+    eski, j0 = {}, {}
+try:
+    tf = tufe()
+except Exception as e:
+    print('TÜFE alınamadı', repr(e)[:200]); tf = j0.get('tufe', {})
 d = {k: [v[k], o[k]] for k in v}
 for a, s in (ABD | BIST).items():
     x = hisse(s) or eski.get(a)   # alınamayan hissede son bilinen değer, kendi tarihiyle kalır
@@ -44,5 +57,5 @@ for a, s in (ABD | BIST).items():
     time.sleep(.3)
 L = ('usd', 'gau', 'btc')         # v ve o: önbellekteki eski sayfa sürümü için
 with open(sys.argv[3], 'w', encoding='utf8') as f:
-    f.write('/* Kaynak: npm @fawazahmed0/currency-api ve Yahoo Finance */\nconst PIYASA=' + json.dumps({'gun': gun, 'v': [v[k] for k in L], 'once': once, 'o': [o[k] for k in L], 'd': d}) + ';\n')
-print(gun, d)
+    f.write('/* Kaynak: npm @fawazahmed0/currency-api ve Yahoo Finance */\nconst PIYASA=' + json.dumps({'gun': gun, 'v': [v[k] for k in L], 'once': once, 'o': [o[k] for k in L], 'd': d, 'tufe': tf}) + ';\n')
+print(gun, d, list(tf.items())[-3:])
