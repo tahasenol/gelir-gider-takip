@@ -1,17 +1,48 @@
-# Dolar/TL, gram altın/TL (ons fiyatından) ve BTC/USD değerlerini piyasa.js dosyasına yazar.
-# Kaynak: npm @fawazahmed0/currency-api. Kullanım: python3 -I kur.py paket1.tgz paket2.tgz piyasa.js
-import json, sys, tarfile
+# Döviz, maden, kripto ve hisse değerlerini piyasa.js dosyasına yazar.
+# Kaynaklar: npm @fawazahmed0/currency-api (döviz, maden, kripto), Yahoo Finance (hisse, endeks).
+# Kullanım: python3 -I kur.py paket1.tgz paket2.tgz piyasa.js
+import json, sys, tarfile, time, urllib.parse, urllib.request
+from datetime import datetime, timezone
+
+ONS = 31.1034768
+ABD = {k: k for k in 'ANT AAPL MSFT NVDA GOOGL AMZN META TSLA'.split()} | {'SPX': '^GSPC', 'IXIC': '^IXIC'}
+BIST = {k: k + '.IS' for k in 'XU100 THYAO ASELS BIMAS TUPRS KCHOL GARAN AKBNK ISCTR EREGL SISE FROTO TCELL'.split()}
 
 def oku(p):
     t = tarfile.open(p); n = t.getnames()
-    g = lambda c: json.load(t.extractfile(next(x for x in n if x.endswith(f'/currencies/{c}.json') or x.endswith(f'/currencies/{c}.min.json'))))
-    u, x, b = g('usd'), g('xau'), g('btc')
-    v = [round(u['usd']['try'], 4), round(x['xau']['try'] / 31.1034768, 2), round(b['btc']['usd'], 0)]
-    assert u['date'] == x['date'] == b['date'] and all(k > 0 for k in v)
-    return u['date'], v
+    j = json.load(t.extractfile(next(x for x in n if x.endswith('/currencies/usd.json') or x.endswith('/currencies/usd.min.json'))))
+    u = j['usd']; k = u['try']
+    d = {'usd': k, 'eur': k / u['eur'], 'gbp': k / u['gbp'], 'chf': k / u['chf'], 'eurusd': 1 / u['eur'],
+         'gau': k / u['xau'] / ONS, 'xau': 1 / u['xau'], 'gag': k / u['xag'] / ONS, 'xag': 1 / u['xag'],
+         **{c: 1 / u[c] for c in ('btc', 'eth', 'sol', 'bnb', 'xrp')}}
+    assert all(x > 0 for x in d.values())
+    return j['date'], {a: float(f'{x:.7g}') for a, x in d.items()}
 
-(once, o), (gun, v) = sorted(oku(p) for p in sys.argv[1:3])
-assert gun > once and all(abs(a / b - 1) < .35 for a, b in zip(v, o)), 'şüpheli değişim'
-with open(sys.argv[3], 'w') as f:
-    f.write('/* Kaynak: npm @fawazahmed0/currency-api, günlük */\nconst PIYASA=' + json.dumps({'gun': gun, 'v': v, 'once': once, 'o': o}) + ';\n')
-print(gun, v)
+def hisse(s):
+    for h in ('query1', 'query2'):
+        try:
+            q = urllib.request.Request(f'https://{h}.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(s)}?range=5d&interval=1d', headers={'User-Agent': 'Mozilla/5.0'})
+            r = json.load(urllib.request.urlopen(q, timeout=10))['chart']['result'][0]
+            m = r['meta']; c = [x for x in r['indicators']['quote'][0]['close'] if x]
+            v, o = m['regularMarketPrice'], c[-2]
+            assert v > 0 and abs(v / o - 1) < .5
+            return [float(f'{v:.7g}'), float(f'{o:.7g}'), datetime.fromtimestamp(m['regularMarketTime'], timezone.utc).strftime('%Y-%m-%d')]
+        except Exception as e:
+            hata = e
+    print('alınamadı', s, repr(hata)[:120])
+
+(once, o), (gun, v) = sorted((oku(p) for p in sys.argv[1:3]), key=lambda x: x[0])
+assert gun > once and all(abs(v[k] / o[k] - 1) < .35 for k in ('usd', 'eur', 'gau', 'btc')), 'şüpheli değişim'
+try:
+    s = open(sys.argv[3], encoding='utf8').read(); eski = json.loads(s[s.index('{'):s.rindex('}') + 1]).get('d', {})
+except Exception:
+    eski = {}
+d = {k: [v[k], o[k]] for k in v}
+for a, s in (ABD | BIST).items():
+    x = hisse(s) or eski.get(a)   # alınamayan hissede son bilinen değer, kendi tarihiyle kalır
+    if x: d[a] = x
+    time.sleep(.3)
+L = ('usd', 'gau', 'btc')         # v ve o: önbellekteki eski sayfa sürümü için
+with open(sys.argv[3], 'w', encoding='utf8') as f:
+    f.write('/* Kaynak: npm @fawazahmed0/currency-api ve Yahoo Finance */\nconst PIYASA=' + json.dumps({'gun': gun, 'v': [v[k] for k in L], 'once': once, 'o': [o[k] for k in L], 'd': d}) + ';\n')
+print(gun, d)

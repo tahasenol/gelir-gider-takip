@@ -9,7 +9,7 @@ const oku=t=>{let j;try{j=JSON.parse(t)}catch{}if(j?.tur!=='gider-defteri'||j.v!
 const coz=async(j,p)=>{const k=await tur(p,un(j.s),j.n,true);let b;try{b=await S.decrypt({name:'AES-GCM',iv:un(j.i)},k,un(j.c))}catch{throw Error('Şifre yanlış ya da dosya bozulmuş.')}return denet(JSON.parse(new TextDecoder().decode(b)))};
 /* Yedekten gelen her kayıt biçim denetiminden geçer */
 const T=/^(19|20)\d\d-\d\d-\d\d$/,say=x=>typeof x==='number'&&isFinite(x),yazi=x=>typeof x==='string'&&x.length<400;
-function denet(d){const L=d?.L,A=d?.A,ok=Array.isArray(L)&&L.every(e=>e&&yazi(e.id)&&/^[\w-]+$/.test(e.id)&&yazi(e.n)&&Number.isInteger(e.c)&&e.c>=0&&e.c<9&&say(e.a)&&T.test(e.d)&&(e.r===0||e.r==='m'||Number.isInteger(e.r)&&e.r>1&&e.r<=60)&&(e.e==null||Number.isInteger(e.e)))&&(A==null||Array.isArray(A.m)&&A.m.every(x=>say(x.k)&&say(x.a))&&(A.ek==null||Array.isArray(A.ek)&&A.ek.every(x=>yazi(x.id)&&yazi(x.n)&&say(x.a)&&T.test(x.d)))&&(!A.g||A.g>=1&&A.g<=28)&&(!A.ks||A.ks>=1&&A.ks<=31))&&(d.no==null||Array.isArray(d.no)&&d.no.every(yazi));if(!ok)throw Error('Yedeğin içeriği okunamadı.');return d}
+function denet(d){const L=d?.L,A=d?.A,ok=Array.isArray(L)&&L.every(e=>e&&yazi(e.id)&&/^[\w-]+$/.test(e.id)&&yazi(e.n)&&Number.isInteger(e.c)&&e.c>=0&&e.c<9&&say(e.a)&&T.test(e.d)&&(e.r===0||e.r==='m'||Number.isInteger(e.r)&&e.r>1&&e.r<=60)&&(e.e==null||Number.isInteger(e.e)))&&(A==null||Array.isArray(A.m)&&A.m.every(x=>say(x.k)&&say(x.a))&&(A.ek==null||Array.isArray(A.ek)&&A.ek.every(x=>yazi(x.id)&&yazi(x.n)&&say(x.a)&&T.test(x.d)))&&(!A.g||A.g>=1&&A.g<=28)&&(!A.ks||A.ks>=1&&A.ks<=31)&&(!A.sg||A.sg>=1&&A.sg<=20)&&(A.eks==null||Array.isArray(A.eks)&&A.eks.every(x=>T.test(x.k)&&say(x.a)))&&(A.kt==null||typeof A.kt==='object'&&Object.entries(A.kt).every(([k,v])=>yazi(k)&&(v===0||v===1))))&&(d.no==null||Array.isArray(d.no)&&d.no.every(yazi));if(!ok)throw Error('Yedeğin içeriği okunamadı.');return d}
 /* Bu cihazdaki yedek anahtarı: dışa aktarılamaz biçimde tutulur, sonraki yedekler tek dokunuşla alınır */
 const db=(m,f)=>new Promise((r,x)=>{const o=indexedDB.open('defter1-anahtar',1);o.onupgradeneeded=()=>o.result.createObjectStore('a');o.onerror=()=>x(o.error);o.onsuccess=()=>{const t=o.result.transaction('a',m),q=f(t.objectStore('a'));t.oncomplete=()=>{r(q.result);o.result.close()};t.onerror=()=>x(t.error)}});
 const kayitli=()=>db('readonly',s=>s.get('k')).catch(()=>null),sakla=a=>db('readwrite',s=>s.put(a,'k')).catch(()=>{}),unut=()=>db('readwrite',s=>s.delete('k')).catch(()=>{});
@@ -24,29 +24,31 @@ const ozet=async(p,s)=>b64(await tur(p,s,300000,false,256));
 const kur=async p=>{const s=rnd(16);kl={s:b64(s),h:await ozet(p,s),f:0,t:0};kyaz()},dogru=async p=>kl&&await ozet(p,un(kl.s))===kl.h,kaldir=()=>{kl=null;kyaz()};
 const yuzVar=async()=>{try{return!!await window.PublicKeyCredential?.isUserVerifyingPlatformAuthenticatorAvailable()}catch{return false}};
 const yuzKur=async()=>{const c=await navigator.credentials.create({publicKey:{challenge:rnd(32),rp:{name:'Gider defteri'},user:{id:rnd(16),name:'Gider defteri',displayName:'Gider defteri'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000}});kl.w=b64(c.rawId);kyaz()};
-const yuz=async()=>{const c=await navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:[{type:'public-key',id:un(kl.w),transports:['internal']}],userVerification:'required',timeout:60000}});return!!(new Uint8Array(c.response.authenticatorData)[32]&4)};
+const yuz=async signal=>{const c=await navigator.credentials.get({signal,publicKey:{challenge:rnd(32),allowCredentials:[{type:'public-key',id:un(kl.w),transports:['internal']}],userVerification:'required',timeout:60000}});return!!(new Uint8Array(c.response.authenticatorData)[32]&4)};
 
 /* Tuş takımı. mod: 'ac' kilidi açar, 'kur' yeni şifre belirler */
 const YUZ='M4 8V6a2 2 0 012-2h2M16 4h2a2 2 0 012 2v2M20 16v2a2 2 0 01-2 2h-2M8 20H6a2 2 0 01-2-2v-2M9 9v1.500M15 9v1.500M12 9v3.500h-1M9 15.500c1.800 1.300 4.200 1.300 6 0',SIL='M9 6h11v12H9l-6-6zM12.500 9.500l5 5M17.500 9.500l-5 5';
 let d=null,acik=true,gizliT=0;
-function pencere(mod,bitti){let p='',ilk=null,is=false;d?.remove();d=document.createElement('dialog');d.id='kl';const kapali=mod==='ac';
+function pencere(mod,bitti){let p='',ilk=null,is=false,yi=null;d?.remove();d=document.createElement('dialog');d.id='kl';const kapali=mod==='ac';
   d.innerHTML=`<div class="kk"><img src="simge/180.png" width="64" height="64" alt=""><h2 id="klT" role="status"></h2><div class="nk" aria-hidden="true">${'<i></i>'.repeat(6)}</div><div class="tk">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-n="${n}">${n}</button>`).join('')}${kapali&&kl.w?`<button data-y aria-label="Face ID ile aç"><svg class="i" viewBox="0 0 24 24"><path d="${YUZ}"/></svg></button>`:'<span></span>'}<button data-n="0">0</button><button data-s aria-label="Son rakamı sil"><svg class="i" viewBox="0 0 24 24"><path d="${SIL}"/></svg></button></div><button class="kv0" data-u>${kapali?'Şifremi unuttum':'Vazgeç'}</button></div>`;
   const t=s=>d.querySelector('h2').textContent=s,ciz=()=>d.querySelectorAll('.nk i').forEach((x,i)=>x.className=i<p.length?'on':''),bekle=()=>Math.ceil(((kl?.t||0)-Date.now())/1000);
   const bas=()=>t(kapali?bekle()>0?`${bekle()} saniye sonra deneyin`:'Şifrenizi girin':'6 rakamlı bir şifre belirleyin');
-  const kapat=()=>{d.close();const x=d;d=null;x.remove()},ac=()=>{acik=true;kl.f=0;kl.t=0;kyaz();document.documentElement.classList.remove('kilit');kapat();bitti?.();document.dispatchEvent(new Event('kilitacildi'))};
+  const kapat=()=>{d.close();const x=d;d=null;x.remove()},ac=()=>{if(acik)return;yi?.abort();acik=true;kl.f=0;kl.t=0;kyaz();document.documentElement.classList.remove('kilit');kapat();bitti?.();document.dispatchEvent(new Event('kilitacildi'))};
   const sars=()=>{if(!matchMedia('(prefers-reduced-motion:reduce)').matches)d.querySelector('.nk').animate({transform:[0,-10,9,-6,4,0].map(x=>`translateX(${x}px)`)},{duration:380});p='';ciz()};
-  const tus=async n=>{if(is||p.length>5)return;if(kapali&&bekle()>0){bas();return}p+=n;ciz();if(p.length<6)return;is=true;
+  const tus=async n=>{if(is||p.length>5)return;if(kapali&&bekle()>0){bas();return}yi?.abort();p+=n;ciz();if(p.length<6)return;is=true;
     try{if(kapali){if(await dogru(p))return ac();kl.f=(kl.f||0)+1;if(kl.f>=5)kl.t=Date.now()+Math.min(900,30*2**(kl.f-5))*1000;kyaz();sars();t(bekle()>0?`${bekle()} saniye sonra deneyin`:'Yanlış şifre')}
       else if(ilk==null){ilk=p;setTimeout(()=>{p='';ciz()},140);t('Aynı şifreyi yeniden girin')}
       else if(ilk!==p){ilk=null;sars();t('İkisi aynı değil, baştan belirleyin')}
       else{await kur(p);kapat();bitti?.()}}finally{is=false}};
-  const yz=async()=>{if(is)return;is=true;try{if(await yuz())ac();else t('Şifrenizi girin')}catch{if(d)t('Şifrenizi girin')}finally{is=false}};
-  let uy=0;d.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.n!=null)tus(b.dataset.n);else if('s'in b.dataset){if(!is){p=p.slice(0,-1);ciz()}}else if('y'in b.dataset)yz();
+  /* Face ID kendiliğinden sorulur; tarayıcı dokunuş isterse ekranın herhangi bir yerine dokunmak yeter */
+  const yz=async oto=>{if(yi||is)return;const c=yi=new AbortController,t0=performance.now();try{if(await yuz(c.signal))ac();else t('Şifrenizi girin')}catch(e){if(d===x&&!c.signal.aborted){if(oto&&performance.now()-t0<400){if(oto<2)setTimeout(()=>d===x&&!p&&yz(2),500);else t('Face ID için ekrana dokunun')}else t('Şifrenizi girin')}}finally{if(yi===c)yi=null}};
+  const oto=()=>setTimeout(()=>{if(d===x&&!acik&&!document.hidden&&!p)yz(1)},300);
+  let uy=0;d.onclick=e=>{const b=e.target.closest('button');if(!b){if(kapali&&kl.w)yz();return}if(b.dataset.n!=null)tus(b.dataset.n);else if('s'in b.dataset){if(!is){p=p.slice(0,-1);ciz()}}else if('y'in b.dataset)yz();
     else if(!kapali)kapat();else if(!uy++){t('Şifre geri getirilemez. Bu cihazdaki defter silinir, sonra yedeğinizden geri dönersiniz.');b.textContent='Defteri bu cihazdan sil'}
     else{for(const k of Object.keys(localStorage))if(k.startsWith('defter1'))localStorage.removeItem(k);unut().then(()=>location.reload())}};
   d.onkeydown=e=>{if(/^\d$/.test(e.key))tus(e.key);else if(e.key==='Backspace'&&!is){p=p.slice(0,-1);ciz()}};
   d.addEventListener('cancel',e=>{e.preventDefault();if(!kapali)kapat()});const x=d;d.addEventListener('close',()=>{if(x===d&&kapali&&!acik)x.showModal()});
-  document.body.append(d);bas();d.showModal()}
+  document.body.append(d);bas();d.showModal();if(kapali&&kl.w){oto();let g=0;const gor=()=>{if(d!==x)return document.removeEventListener('visibilitychange',gor);if(document.hidden)g=Date.now();else if(!g||Date.now()-g>800)oto()};document.addEventListener('visibilitychange',gor)}}
 const kilitle=()=>{acik=false;document.documentElement.classList.add('kilit');pencere('ac')};
 /* Arka plana geçince ekran örtülür; bir dakikadan uzun kalınca şifre istenir */
 document.addEventListener('visibilitychange',()=>{if(!kl||!acik)return;if(document.hidden){gizliT=Date.now();document.documentElement.classList.add('ort')}else{document.documentElement.classList.remove('ort');if(Date.now()-gizliT>6e4)kilitle()}});

@@ -2,7 +2,7 @@
 name: Kurlar ve sayfa
 on:
   push: {branches: [main]}
-  schedule: [{cron: '37 6 * * *'}, {cron: '37 12 * * *'}]
+  schedule: [{cron: '37 6 * * *'}, {cron: '37 12 * * *'}, {cron: '23 15 * * 1-5'}, {cron: '23 21 * * 1-5'}]
   workflow_dispatch:
 permissions: {contents: write, pages: write, id-token: write}
 concurrency: {group: sayfa, cancel-in-progress: false}
