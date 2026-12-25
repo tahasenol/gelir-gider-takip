@@ -18,7 +18,7 @@ const z=(D.theme||"")!==t||(D.renk||"")!==r;t?D.theme=t:delete D.theme;r?D.renk=
 :root{color-scheme:light dark;
 --bg:light-dark(#fff,#000);--card:light-dark(#fff,#000);--ink:light-dark(#0b0b0f,#f5f5f7);--mute:light-dark(#62626b,#a2a2ad);--cell:light-dark(#f0f0f2,#19191c);--line:light-dark(#e2e2e7,#26262b);--pill:light-dark(#fff,#26262c);
 --c0:light-dark(#1f5ae8,#3f7bff);--c1:light-dark(#ec1271,#ee3a86);--c2:light-dark(#eaa800,#c9930a);--c3:light-dark(#6d28e0,#8f5cf5);--c4:light-dark(#12c08a,#12a877);--c5:light-dark(#f0731a,#e8701c);--c6:light-dark(#0b93b8,#1799bd);--c7:light-dark(#8b8b96,#85858f);--c8:light-dark(#8f3f1c,#b9653a);
---pay:light-dark(#0c8f50,#1fae68);--mid:light-dark(#d99a00,#f7d038);--low:light-dark(#d32f3a,#ff5a5f);--num:"IBM Plex Mono",ui-monospace,Menlo,monospace;--dc:light-dark(#fff,#141416);--dl:light-dark(#f0f0f2,#222226)}
+--pay:light-dark(#0a8449,#1fae68);--payk:light-dark(var(--pay),#137a45);--mid:light-dark(#d99a00,#f7d038);--low:light-dark(#d32f3a,#ff5a5f);--num:"IBM Plex Mono",ui-monospace,Menlo,monospace;--dc:light-dark(#fff,#141416);--dl:light-dark(#f0f0f2,#222226)}
 /* Renk temaları: her birinin açık ve koyu hâli vardır. Marka ve kategori renkleri değişmez */
 :root[data-renk]{--pay:light-dark(#08703d,#1fae68);--low:light-dark(#b3202b,#ff6b70)}
 :root[data-renk=yesil]{--bg:light-dark(#d3e3cd,#0a1d13);--card:var(--bg);--ink:light-dark(#10301e,#e5f2de);--mute:light-dark(#456350,#9cbca2);--cell:light-dark(#e9f1e4,#153223);--line:light-dark(#b3caad,#204631);--pill:var(--cell);--dc:light-dark(#e0ebdb,#0f281a);--dl:light-dark(#f2f7ef,#1c3f2c)}
@@ -65,9 +65,9 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .day.duo div{gap:3px}.day.duo .g{--s:16px}.day.duo .lg{width:20px;height:20px;border-radius:6.5px}.day.duo .lg .g{--s:12px}
 .day.next{background:none;box-shadow:inset 0 0 0 1.5px var(--line)}.day.next div{opacity:.75}
 .day.now{background:var(--ink)}.day.now small,.day.now div{color:var(--card)}
-.day.pay{background:var(--pay);box-shadow:none}.day.pay small,.day.pay div{color:#fff;opacity:1}
+.day.pay{background:var(--payk);box-shadow:none}.day.pay small,.day.pay div{color:#fff;opacity:1}
 .g{--s:20px;width:var(--s);height:var(--s);flex:none;display:grid;place-items:center;font:700 calc(var(--s)*.72)/1 "Inter Tight",sans-serif;letter-spacing:-.05em;white-space:nowrap}.g svg{width:100%;height:100%;display:block}.g svg:not(.i){fill:currentColor}.g svg.ln{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}.top .seg{flex:none}.top .seg label{flex:none}
-.tile.br{background:var(--h);color:#fff;box-shadow:inset 0 0 0 1px #ffffff26}.tile.py{background:var(--pay);color:#fff}.sug .tile:not(.br),.imp .tile{background:var(--card)}.big .tile,.mh .tile{width:60px;height:60px;border-radius:18px;--s:30px}
+.tile.br{background:var(--h);color:#fff;box-shadow:inset 0 0 0 1px #ffffff26}.tile.py{background:var(--payk);color:#fff}.sug .tile:not(.br),.imp .tile{background:var(--card)}.big .tile,.mh .tile{width:60px;height:60px;border-radius:18px;--s:30px}
 .mh{display:flex;gap:14px;align-items:center}.mh h2{flex:1;font-size:22px}
 .bento{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:18px}
 .bl{grid-column:span 3;height:150px;border-radius:24px;padding:16px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;background:var(--cell);min-width:0}.bl:nth-child(n+3){grid-column:span 2;height:124px;padding:14px}
@@ -153,7 +153,7 @@ nav div{transition:background-color .4s}.tgn *,.tgn *::before,.tgn *::after{tran
 .ayk{background:var(--ink);color:var(--card);border-radius:26px;padding:20px;margin-top:10px}.ayk small{font-size:15px;opacity:.75;display:block}.ayk .big{margin:6px 0 4px;font-size:clamp(34px,11vw,48px)}.ayk p{margin:0;font-size:15px}.ayk .pay2{margin:18px 0 0}
 /* Takvim temaları: hücreler aynıdır, görünüm #cal sınıfıyla değişir. --v harcamanın büyüklüğü (0-1), --k en büyük kategorinin rengi, --hl kategori payları */
 .calt{display:flex;align-items:center;min-height:44px;margin-top:12px;font-weight:650;font-size:15px}.calt span{flex:1}.calt small{font-size:14px;font-weight:500;color:var(--mute);margin-left:8px}#calB{margin-right:-5px}#calB svg{width:34px;height:34px;padding:8.5px;border-radius:50%;background:var(--cell);stroke-width:2.2}#calB:hover{background:none}.calt+.cal{margin-top:2px}
-.day em{display:none;font:500 12.5px/1 var(--num);letter-spacing:-.07em;color:var(--ink)}.cal:not(.t-logo) .day div{display:none}.cal:is(.t-halka,.t-nokta) .day{background:none;box-shadow:none}.cal:is(.t-halka,.t-nokta) .day small{min-width:26px;height:26px;line-height:26px;border-radius:50%;color:var(--ink)}.cal:is(.t-halka,.t-nokta) .now small{background:var(--ink);color:var(--card)}.cal:is(.t-halka,.t-nokta) .pay small{background:var(--pay);color:#fff}
+.day em{display:none;font:500 12.5px/1 var(--num);letter-spacing:-.07em;color:var(--ink)}.cal:not(.t-logo) .day div{display:none}.cal:is(.t-halka,.t-nokta) .day{background:none;box-shadow:none}.cal:is(.t-halka,.t-nokta) .day small{min-width:26px;height:26px;line-height:26px;border-radius:50%;color:var(--ink)}.cal:is(.t-halka,.t-nokta) .now small{background:var(--ink);color:var(--card)}.cal:is(.t-halka,.t-nokta) .pay small{background:var(--payk);color:#fff}
 .t-halka .day::before{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;border-radius:50%;background:conic-gradient(var(--hl,var(--cell) 0 100%));-webkit-mask:radial-gradient(closest-side,#0000 calc(100% - 5.500px),#000 calc(100% - 5px));mask:radial-gradient(closest-side,#0000 calc(100% - 5.500px),#000 calc(100% - 5px))}.cal:is(.t-halka,.t-nokta) .next::before{opacity:.45}
 .t-nokta .day{gap:0;justify-content:flex-start}.t-nokta .day::before{content:"";order:2;--s:calc(4px + var(--v,0)*22px);width:var(--s);height:var(--s);margin:calc((26px - var(--s))/2) 0;border-radius:50%;background:var(--k,var(--line))}
 .t-isi .day{background:color-mix(in oklab,var(--ink) calc(var(--v,0)*86%),var(--cell));box-shadow:none}.t-isi .day small{color:var(--ink)}.t-isi .day.yg small{color:var(--card)}.t-isi .day.next{opacity:.5}.t-isi .day.now{box-shadow:inset 0 0 0 2.5px var(--ink),inset 0 0 0 4px var(--card)}.t-isi .day.pay{box-shadow:inset 0 0 0 3px var(--pay)}
@@ -680,7 +680,7 @@ function render(ust=0){aI=null;
     s=dl.length?(dl.length>2?`${dl[0].e.n}, ${dl[1].e.n} ve ${dl.length-2} kalem daha`:dl.map(x=>x.e.n).join(' ve '))+(fu?', henüz ödenmedi':''):fu?'planlı ödeme yok':'harcama yok'}
   else if(cat>=0){n=sum(f(paid));const tot=sum(paid);t=`${C[cat][0]}, ${name}`;const q=V===K&&ay().sn?.[cat];s=`${f(paid).length} işlem, ayın toplamının ${pct(tot?n/tot*100:0)} kadarı`+(q?(z=>`; ${z>q?`sınır ${tl(z-q)} aşıldı`:`sınıra ${tl(q-z)} var`}`)(sum(f(paid).filter(x=>!x.e.r))):'')}
   else{n=sum(paid);t=name;if(V>K){n=sum(plan);s='planlı ödeme: sabitler ve taksitler'}
-    else if(V===K){const D=simdi(),gi=gelir(D),kl=gi-sum(donem(D));s=gi?`harcandı. ${mgun(T)}, ${kl>=0?`${tl(kl)} kaldı`:`${tl(-kl)} açık var`}`+(plan.length?`; ay sonuna dek ${tl(sum(plan))} planlı`:''):(plan.length?`harcandı, ay sonuna dek ${tl(sum(plan))} planlı ödeme var`:'bugüne kadar harcandı')+`. ${mgun(T)}`}
+    else if(V===K){const gi=gelir(simdi());s=gi?`harcandı. ${mgun(T)}`+(plan.length?`; ay sonuna dek ${tl(sum(plan))} planlı`:''):(plan.length?`harcandı, ay sonuna dek ${tl(sum(plan))} planlı ödeme var`:'bugüne kadar harcandı')+`. ${mgun(T)}`}
     else s=`${paid.length} işlem, günde ortalama ${tl(n/N)}`}
   $('hide').innerHTML=pic(GOZ[+gz]);$('hide').setAttribute('aria-label',gz?'Rakamları göster':'Rakamları gizle');if(ust!==1){const o=skor(V);$('skor').hidden=V>K;$('skor').innerHTML=ring(o);if(o&&o.v!==rv)HR.an($('skor').querySelector('circle+circle'),{strokeDasharray:[`${rv} 200`,`${o.v} 200`]},{duration:900});rv=o?o.v:0;$('skor').setAttribute('aria-label',o?`Harcama dengesi ${o.v}, ${sAd(o.v)}`:'Harcama dengesi')}
   $('ayT').textContent=t;{const x=tl(n).length;$('ayN').style.fontSize=x>9?`min(clamp(34px,10.4vw,54px),calc((100vw - 172px)/${(x*.56).toFixed(2)}))`:''}HR.roll($('ayN'),tl(n),hiz);$('ayS').textContent=s;
@@ -892,7 +892,10 @@ $('iShut').onclick=()=>$('dlgI').close();
 $('iFile').onchange=async()=>{const fs=[...$('iFile').files];$('iFile').value='';if(!fs.length||busy)return;busy=true;$('iBody').innerHTML='<p class="sub" id="iP">Okuyucu hazırlanıyor. İlk seferde birkaç saniye sürebilir.</p><div class="bar"><i id="iB"></i></div>';
   try{const all=[];let debt=null,missed=0;for(const[i,f]of fs.entries()){const r=await Ekstre.read(f,p=>{if($('iB')){$('iB').style.width=(i+p)/fs.length*100+'%';$('iP').textContent=fs.length>1?`${i+1}. görüntü okunuyor`:'Satırlar okunuyor'}});missed+=r.missed;debt=debt??r.debt;all.push(r)}
     // aynı ekstrenin örtüşen görüntülerinde bir satır, tek görüntüde en çok kaç kez geçtiyse o kadar sayılır
-    const seen=new Map,items=[];for(const r of all){const c=new Map;for(const x of r.items){const k=[x.d,x.a,norm(x.n)].join('|'),n=(c.get(k)||0)+1;c.set(k,n);if(n>(seen.get(k)||0)){seen.set(k,n);items.push(x)}}}
+    const seen=new Map,items=[],kis=x=>norm(x.n).slice(0,4);
+    // kenarda tarihsiz okunan satır başka görüntüde tarihiyle duruyorsa oradaki geçerlidir
+    all.forEach((r,i)=>{r.items=r.items.filter(x=>!x.kn||!all.some((q,j)=>j!==i&&q.items.some(y=>y.a===x.a&&kis(y)===kis(x)&&(!y.kn||j<i))))});
+    for(const r of all){const c=new Map;for(const x of r.items){const k=[x.d,x.a,norm(x.n)].join('|'),n=(c.get(k)||0)+1;c.set(k,n);if(n>(seen.get(k)||0)){seen.set(k,n);items.push(x)}}}
     if(!items.length)throw new Error('Görüntüde harcama satırı bulunamadı.');
     const ds=[...new Set(all.map(r=>r.debt).filter(Boolean))];review(items,ds.length?ds.reduce((a,b)=>a+b,0):null,missed);I.eb=all.filter(r=>r.debt&&r.items.length).map(r=>({a:r.debt,m:r.items.map(x=>x.d).sort().at(-1)}))}catch(e){impOpen(e.message||'Görüntü okunamadı. Yeniden deneyin.')}finally{busy=false}};
 function review(items,debt,missed){const base=mine?L.filter(e=>e.id[0]!=='o'):[],keep=L;L=base;MC.clear();

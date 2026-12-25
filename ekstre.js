@@ -14,15 +14,15 @@ const money=s=>{s=s.replace(/\s/g,'');const m=s.match(/^(.*)[.,](\d\d)$/);return
 const AMT=/\d{1,3}(?:\.\d{3})*\s?,\s?\d\d/, DATE=/(\d\d)[.,](\d\d)[.,]\s?(20\d\d)/;
 
 /* rows: [{date:'yyyy-mm-dd'|null, text}] → harcama satırları */
-function parse(rows){const out=[];let last=null;for(const{date,text}of rows){
+function parse(rows){const out=[];let last=null;const ilk=rows.find(r=>r.date)?.date;for(const{date,text,kn}of rows){
   const tk=text.match(/([\d.,]+)\s*TL\s*.{0,2}[sş]lemin\s*(\d+)\s*\/\s*(\d+)/i),rest=tk?text.slice(text.indexOf(tk[0])+tk[0].length):text,m=rest.match(AMT);
-  const d=date||last;if(date)last=date;if(!m||!d)continue;
+  const d=date||last||ilk;if(date)last=date;if(!m||!d)continue;
   const a=money(m[0]),head=tk?text.slice(0,text.indexOf(tk[0])):rest.slice(0,m.index),n=norm(head);
   if(/odeme.{0,3}tesekk|hesaptan odeme|devir/.test(n)||!(a>0))continue;
   const after=rest.slice(m.index+m[0].length,m.index+m[0].length+1);
   const x={n:clean(head),raw:head.trim(),a,d,warn:!date?'Tarihi okunamadı':/[^\s]/.test(after)?'İade olabilir':''};
   if(tk&&(+tk[3]>60||+tk[2]>+tk[3]||+tk[2]<1))x.warn=x.warn||'Taksit sayısı okunamadı';else if(tk&&+tk[3]>1)x.t={i:+tk[2],n:+tk[3],a:money(tk[1])||a*tk[3]};
-  out.push(x)}return out}
+  if(kn)x.kn=1;out.push(x)}return out}
 
 const js=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no(new Error('Okuma bileşeni yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.'));document.head.append(s)});
 let W,tick=()=>{};
@@ -47,6 +47,10 @@ async function read(file,on){const w=await worker();let img;try{img=await create
   // 2) açıklama ve tutarlar, tarih sütunu kesilmiş olarak
   base=.2;span=.6;const x0=Math.round(right+h*.7),B=(await w.recognize(crop(img,x0,top,IW-x0,bot-top,z))).data,lines=B.lines.map(l=>({text:l.text.trim(),y:top+(l.bbox.y0+l.bbox.y1)/2/z}));
   const got=lines.filter(l=>AMT.test(l.text)).map(l=>{const r=rows.reduce((b,q)=>Math.abs(q.y-l.y)<Math.abs(b.y-l.y)?q:b);const ok=Math.abs(r.y-l.y)<h*.75;if(ok)r.used=true;return{date:ok?r.date:null,text:l.text}});
+  // tarihi okunamayan ilk ve son satırlar yukarıdaki kesitin dışında kalır; komşu bantlarda aranır. Satır aralığı bozulunca ya da başlığa, toplama gelince durulur
+  const ys=rows.map(r=>r.y),adim=med(ys.slice(1).map((y,i)=>y-ys[i]))||h*3,bant=async(a,b,y0,yon)=>{if(b-a<h*1.2)return[];const o=[],l=(await w.recognize(crop(img,x0,a,IW-x0,b-a,z))).data.lines.map(l=>({text:l.text.trim(),y:a+(l.bbox.y0+l.bbox.y1)/2/z,u:a+l.bbox.y0/z,d:a+l.bbox.y1/z})).sort((p,q)=>(p.y-q.y)*yon);
+    for(const s of l){if(Math.abs(s.y-y0)>adim*1.6||/borc|limit|asgari|toplam|bakiye|donem|ekstre|kesim|son odeme/.test(norm(s.text)))break;const m=s.text.match(AMT);if(!m||s.u<2||s.d>IH-2||!/\p{L}{3}/u.test(s.text.slice(0,m.index)))continue;o.push({date:null,text:s.text,kn:1});y0=s.y}return o};
+  got.unshift(...(await bant(Math.max(0,top-adim*3),top,rows[0].y,-1)).reverse());got.push(...await bant(bot,Math.min(IH,bot+adim*3),rows.at(-1).y,1));
   // 3) üst başlıktaki Dönem Borcu: okunan satırların sağlaması için
   base=.8;let debt=null;if(top>h*10){const C=(await w.recognize(crop(img,IW*.42,0,IW*.45,top,z))).data;for(const l of C.lines){const n=norm(l.text),t=/borcu\s+t/.test(n)&&l.text.match(/(\d[\d.]*\s?,\s?\d\d)/);if(t){debt=money(t[1]);break}}}
   const paid=B.lines.filter(l=>/odeme.{0,3}tesekk|hesaptan odeme/.test(norm(l.text))).map(l=>top+(l.bbox.y0+l.bbox.y1)/2/z);
