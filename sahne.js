@@ -76,4 +76,6 @@ function ayar(y){const w=cv.clientWidth,h=cv.clientHeight,D=Math.min(3,devicePix
 function salla(d){if(az.matches||cv?.hidden)return;P.forEach((p,i)=>{if(d){const u=i+1-d;if(Math.abs(u)<4){p.gc=1+Math.abs(u)*4;p.gv=(u<0?-1:1)*.075/(1+Math.abs(u))}}else{p.gc=1+Math.round(i*1.6);p.gv=.085}});uyan()}
 /* Sayfa çekilirken ipler uzar, parmak yana kaydıkça savrulur; bırakınca yaylanır */
 function ger(o,dx){if(az.matches||cv?.hidden)return;gr=o;for(const p of P)p.v+=clamp(dx*.0016,-.03,.03);uyan()}
-return{kur,ayar,salla,ger}})();
+/* Telefon sallanınca: yana ivme ipleri ters yöne savurur, dikey ivme esnetir. Her ip biraz farklı tepki verir */
+function it(x,y){if(az.matches||cv?.hidden||!gorunur)return;P.forEach((p,i)=>{p.v-=clamp(x*.0019*(.7+(i*7%5)*.15),-.06,.06);p.w+=clamp(y*.11,-2,2)});uyan()}
+return{kur,ayar,salla,ger,it}})();
