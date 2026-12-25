@@ -34,6 +34,14 @@ let cekA=null;function cek(box,is,yap){let r=null,x0,y0,t0,on=false,id=null,b=0,
   box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up);
   box.addEventListener('click',e=>{const z=e.target.closest('[data-ck]');if(z){e.stopPropagation();const q=r,a=z.dataset.ck;kapat();return yap(a,q)}if(ban&&e.timeStamp-ban<350){e.stopPropagation();e.preventDefault()}else if(r){e.stopPropagation();e.preventDefault();kapat()}ban=0},true)}
 document.addEventListener('pointerdown',e=>{if(cekA&&!e.target.closest('.akt,.row[data-e]'))cekA()},true);
+/* Aşağı çekip yenileme. olur(hedef) izin verir, ger(0-1,dx) çekildikçe çağrılır, birak() bitince gösterilecek yazıyı döndürür */
+function asagi(m,g,{olur,ger,esik,birak}){let x0,y0,lx,y=0,ac=null,bek=false,gec=false;const ES=62,yz=g.querySelector('span'),koy=(v,t)=>{y=v;m.style.transition=t||'none';m.style.transform=v?`translate3d(0,${v}px,0)`:'';g.style.transition=t?'opacity .3s':'none';g.style.opacity=Math.min(1,v/ES)};
+  const don=()=>{ger(0,0);koy(0,off()?'':'transform .6s '+P);setTimeout(()=>{if(!y){m.style.transform=m.style.transition='';g.classList.remove('don')}},620)};
+  m.addEventListener('touchstart',e=>{ac=null;if(bek||e.touches.length>1||!olur(e.target))return;x0=lx=e.touches[0].clientX;y0=e.touches[0].clientY;ac=false},{passive:true});
+  m.addEventListener('touchmove',e=>{if(ac===null)return;const p=e.touches[0],dy=p.clientY-y0,dx=p.clientX-x0;if(!ac){if(Math.abs(dy)<6&&Math.abs(dx)<6)return;if(dy<=Math.abs(dx)||!e.cancelable){ac=null;return}ac=true;gec=false;y0=p.clientY;yz.textContent='Yenilemek için çekin'}
+    e.preventDefault();const v=Math.max(0,130*(1-Math.exp(-(p.clientY-y0)/190)));koy(v);ger(Math.min(1,v/ES),p.clientX-lx);lx=p.clientX;const q=v>ES;if(q!==gec){gec=q;yz.textContent=q?'Bırakınca yenilenir':'Yenilemek için çekin';if(q)esik()}},{passive:false});
+  const son=async e=>{if(!ac)return ac=null;ac=null;if(e.type!=='touchend'||!gec)return don();bek=true;ger(0,0);koy(ES-6,'transform .3s '+E);g.classList.add('don');yz.textContent='Yenileniyor';const t0=Date.now(),s=await birak();await new Promise(r=>setTimeout(r,Math.max(0,800-(Date.now()-t0))));yz.textContent=s;g.classList.remove('don');setTimeout(()=>{bek=false;don()},650)};
+  m.addEventListener('touchend',son);m.addEventListener('touchcancel',son)}
 /* d.kay verilmişse pencere o düğmeden daire olarak açılır, kapanırken düğmeye toplanır */
 const daire=(d,b)=>{const r=b.getBoundingClientRect(),q=d.getBoundingClientRect(),x=r.x+r.width/2-q.x,y=r.y+r.height/2-q.y,R=Math.hypot(Math.max(x,q.width-x),Math.max(y,q.height-y));return[`circle(${r.width/2}px at ${x}px ${y}px)`,`circle(${Math.ceil(R)}px at ${x}px ${y}px)`]};
 /* Pencereler: telefonda alttan kayan sayfa, üstünden tutup aşağı çekerek kapanır */
@@ -71,4 +79,4 @@ const fade=fn=>{if(off()||!document.startViewTransition)return fn();document.sta
 document.addEventListener('touchstart',()=>{},{passive:true});
 /* Pencerenin gerçekten dışına mı dokunuldu? İç boşluk sayılmaz */
 const out=(e,d)=>{if(e.target!==d||!e.clientX&&!e.clientY)return false;const r=d.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};
-return{out,cek,an,roll,slide,grow,pop,drop,swipe,sheet,thumb,cam,reveal,fade,E,P}})();
+return{out,cek,asagi,an,roll,slide,grow,pop,drop,swipe,sheet,thumb,cam,reveal,fade,E,P}})();

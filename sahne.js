@@ -52,10 +52,10 @@ return{kur,ayar}})();
    Veri: {ay, D:günlük tutarlar, C:gün renkleri (CSS değişken adı), lim, sel, pd:maaş günü} */
 const Arp=(()=>{
 const az=matchMedia('(prefers-reduced-motion:reduce)'),clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),TAU=Math.PI*2,UST=7,ALT=26;
-let cv,g,W=0,H=0,v=null,P=[],R={},renk={},kare=0,son=0,par=null,lx=0,gorunur=true;
-const X=i=>22+i*(W-44)/Math.max(1,P.length-1),boy=i=>{const a=v.D[i];return a?26+Math.sqrt(a/Math.max(...v.D,1))*(H-UST-ALT-36):i<v.lim?15:9};
+let cv,g,W=0,H=0,v=null,P=[],R={},renk={},kare=0,son=0,par=null,lx=0,gorunur=true,gr=0;
+const X=i=>22+i*(W-44)/Math.max(1,P.length-1),boy=i=>{const a=v.D[i],b=a?26+Math.sqrt(a/Math.max(...v.D,1))*(H-UST-ALT-36):i<v.lim?15:9;return gr?Math.min(H-UST-ALT,b*(1+gr*.45)):b};
 function renkler(){const e=document.createElement('i');document.body.append(e);for(const k of['ink','mute','line','pay','c0','c1','c2','c3','c4','c5','c6','c7','c8']){e.style.color=`var(--${k})`;renk[k]=getComputedStyle(e).color}e.remove()}
-function adim(){let h=0;P.forEach((p,i)=>{if(p.b>0){p.b--;h=1;return}const b=boy(i),f=(b-p.u)*.09;p.w=(p.w+f)*.72;p.u+=p.w;p.v+=-p.a*1.5/(p.u+34);p.v*=.974;p.a=clamp(p.a+p.v,-1.1,1.1);h=Math.max(h,Math.abs(b-p.u),Math.abs(p.w),Math.abs(p.a)*60,Math.abs(p.v)*200)});return h>.35}
+function adim(){let h=0;P.forEach((p,i)=>{if(p.gc>0){h=1;if(!--p.gc)p.v+=p.gv}if(p.b>0){p.b--;h=1;return}const b=boy(i),f=(b-p.u)*.09;p.w=(p.w+f)*.72;p.u+=p.w;p.v+=-p.a*1.5/(p.u+34);p.v*=.974;p.a=clamp(p.a+p.v,-1.1,1.1);h=Math.max(h,Math.abs(b-p.u),Math.abs(p.w),Math.abs(p.a)*60,Math.abs(p.v)*200)});return h>.35}
 function ciz(){g.setTransform(cv.width/W,0,0,cv.height/H,0,0);g.clearRect(0,0,W,H);g.lineCap='round';g.strokeStyle=renk.ink;g.lineWidth=2.5;g.beginPath();g.moveTo(14,UST);g.lineTo(W-14,UST);g.stroke();
   P.forEach((p,i)=>{const x=X(i),d=i+1,s=v.sel===d,sn=v.sel&&!s,ile=d>v.lim,dolu=v.D[i]>0,m=d===v.pd,bx=x+Math.sin(p.a)*p.u,by=UST+Math.cos(p.a)*p.u;
     g.strokeStyle=s?renk.ink:m?renk.pay:dolu||!ile?renk.mute:renk.line;g.globalAlpha=s||m?1:sn?.28:dolu?.6:.45;g.lineWidth=s?2:1.2;g.beginPath();g.moveTo(x,UST);g.quadraticCurveTo(x+Math.sin(p.a)*p.u*.12,UST+p.u*.55,bx,by);g.stroke();
@@ -72,4 +72,8 @@ function kur(c,sec){cv=c;g=c.getContext('2d');const gun=x=>clamp(Math.round((x-2
   const tm=()=>{renkler();if(!c.hidden)uyan()};new MutationObserver(tm).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-renk']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',tm);document.fonts?.ready.then(()=>{if(!c.hidden)uyan()});renkler()}
 function ayar(y){const w=cv.clientWidth,h=cv.clientHeight,D=Math.min(3,devicePixelRatio||1);if(!w||!h)return;if(w!==W||h!==H||cv.width!==Math.round(w*D)){W=w;H=h;cv.width=Math.round(w*D);cv.height=Math.round(h*D)}
   const o=v,n=y.D.length;v=y;if(P.length!==n)P=Array.from({length:n},(_,i)=>P[i]||{a:0,v:0,u:0,w:0,b:0});if(!o)P.forEach((p,i)=>{p.b=i;p.v=.02});else if(o.ay!==y.ay)P.forEach(p=>{p.v+=y.ay>o.ay?-.03:.03});else y.D.forEach((a,i)=>{if(a>o.D[i])P[i].v+=.05});uyan()}
-return{kur,ayar}})();
+/* Rüzgâr: soldan sağa ipleri sallar; gün verilirse yalnız o ip ve komşuları çekilir */
+function salla(d){if(az.matches||cv?.hidden)return;P.forEach((p,i)=>{if(d){const u=i+1-d;if(Math.abs(u)<4){p.gc=1+Math.abs(u)*4;p.gv=(u<0?-1:1)*.075/(1+Math.abs(u))}}else{p.gc=1+Math.round(i*1.6);p.gv=.085}});uyan()}
+/* Sayfa çekilirken ipler uzar, parmak yana kaydıkça savrulur; bırakınca yaylanır */
+function ger(o,dx){if(az.matches||cv?.hidden)return;gr=o;for(const p of P)p.v+=clamp(dx*.0016,-.03,.03);uyan()}
+return{kur,ayar,salla,ger}})();
