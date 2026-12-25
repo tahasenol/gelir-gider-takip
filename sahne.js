@@ -40,7 +40,7 @@ function kur(c,f){cv=c;g=c.getContext('2d');sec=f;
   c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tus()}};
   new IntersectionObserver(l=>{gorunur=l.at(-1).isIntersecting;if(gorunur&&v&&surer())uyan()}).observe(c);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&v&&!c.hidden)uyan()});
   for(const f of['21px VT323','700 12px "Inter Tight"'])document.fonts?.load(f,'Ağ1').then(()=>{if(v&&!c.hidden)uyan()}).catch(()=>{});
-  const tm=()=>{if(v&&!c.hidden)ayar(v)};new MutationObserver(tm).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',tm)}
+  const tm=()=>{if(v&&!c.hidden)ayar(v)};new MutationObserver(tm).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-renk']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',tm)}
 /* Aynı bilgi yeniden gelirse yazı baştan yazılmaz */
 function ayar(y){const W=cv.clientWidth,H=cv.clientHeight,D=Math.min(3,devicePixelRatio||1),k=getComputedStyle(document.documentElement).colorScheme,kk=k==='dark'||k!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches;if(!W||!H)return;
   if(w!==W||DP!==D||kk!==koyu){w=W;DP=D;koyu=kk;q=W/400;cv.width=Math.round(W*D);cv.height=Math.round(H*D);kasa=null}
@@ -69,7 +69,7 @@ function kur(c,sec){cv=c;g=c.getContext('2d');const gun=x=>clamp(Math.round((x-2
   c.onpointermove=e=>{if(e.pointerId!==par)return;const x=xi(e),h=x-lx;P.forEach((p,i)=>{const z=X(i);if(z>Math.min(x,lx)-3&&z<Math.max(x,lx)+3)p.v+=clamp(h*.006,-.09,.09)});if(Math.abs(h)>=1){const o=gun(lx),d=gun(x);lx=x;if(d!==o)sec(d,false)}uyan()};
   c.onpointerup=c.onpointercancel=e=>{if(e.pointerId===par)par=null};
   new IntersectionObserver(l=>{gorunur=l.at(-1).isIntersecting;if(gorunur&&!c.hidden)uyan()}).observe(c);document.addEventListener('visibilitychange',()=>{par=null;if(!document.hidden&&!c.hidden)uyan()});
-  const tm=()=>{renkler();if(!c.hidden)uyan()};new MutationObserver(tm).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',tm);document.fonts?.ready.then(()=>{if(!c.hidden)uyan()});renkler()}
+  const tm=()=>{renkler();if(!c.hidden)uyan()};new MutationObserver(tm).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-renk']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',tm);document.fonts?.ready.then(()=>{if(!c.hidden)uyan()});renkler()}
 function ayar(y){const w=cv.clientWidth,h=cv.clientHeight,D=Math.min(3,devicePixelRatio||1);if(!w||!h)return;if(w!==W||h!==H||cv.width!==Math.round(w*D)){W=w;H=h;cv.width=Math.round(w*D);cv.height=Math.round(h*D)}
   const o=v,n=y.D.length;v=y;if(P.length!==n)P=Array.from({length:n},(_,i)=>P[i]||{a:0,v:0,u:0,w:0,b:0});if(!o)P.forEach((p,i)=>{p.b=i;p.v=.02});else if(o.ay!==y.ay)P.forEach(p=>{p.v+=y.ay>o.ay?-.03:.03});else y.D.forEach((a,i)=>{if(a>o.D[i])P[i].v+=.05});uyan()}
 return{kur,ayar}})();
