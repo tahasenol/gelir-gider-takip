@@ -23,6 +23,17 @@ function swipe(el,can,go,l=[el]){let x0,y0,t0,dx=0,on=false,id=null,ban=0;const 
     if(e.type==='pointerup'&&can(n)&&(Math.abs(dx)>70||v>.45&&Math.abs(dx)>24)){const A=l.map(q=>an(q,{transform:[`translate3d(${x}px,0,0)`,`translate3d(${-n*150}px,0,0)`],opacity:[1,0]},{duration:110,easing:'ease-in',fill:'both'})),a=A[0],f=()=>{for(const q of A)q?.cancel();go(n)};a?a.finished.then(f,()=>{}):f()}
     else for(const q of l)an(q,{transform:[`translate3d(${can(n)?x:dx*.2}px,0,0)`,'none']},{duration:420,easing:P})};
   el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('click',e=>{if(ban&&e.timeStamp-ban<350){e.stopPropagation();e.preventDefault()}ban=0},true)}
+/* Liste satırını sola çekme: altından düğmeler açılır. is(satır) düğmeleri [[ad,yazı]] verir ya da null; yap(ad,satır) çalışır. Aynı anda tek satır açıktır */
+let cekA=null;function cek(box,is,yap){let r=null,x0,y0,t0,on=false,id=null,b=0,G=0,k=null,ban=0,x=0;const T='transform .32s '+E;
+  const koy=(v,yay)=>{x=v;r.style.transition=yay&&!off()?T:'none';r.style.transform=v?`translate3d(${v}px,0,0)`:'';if(k)k.style.opacity=Math.min(1,-v/60)};
+  const kapat=()=>{if(!r)return;const q=r,z=k;koy(0,true);r=k=null;if(cekA===kapat)cekA=null;setTimeout(()=>{if(q!==r){q.classList.remove('ck');q.style.transform=q.style.transition=''}z?.remove()},off()?0:320)};
+  box.addEventListener('pointerdown',e=>{if(e.target.closest('.akt'))return;const q=e.target.closest('.row[data-e]');if(cekA&&q!==r){cekA();ban=e.timeStamp}if(!q||q.parentNode!==box||!e.isPrimary||e.button)return;x0=e.clientX;y0=e.clientY;t0=e.timeStamp;id=e.pointerId;on=false;b=q===r?x:0;if(q!==r&&r)kapat();box._q=q});
+  box.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;const dx=e.clientX-x0;if(!on){if(Math.abs(e.clientY-y0)>10&&Math.abs(dx)<12){id=null;return}if(Math.abs(dx)<10)return;const q=box._q;if(q!==r){if(dx>0){id=null;return}const l=is(q);if(!l){id=null;return}r=q;k=document.createElement('div');k.className='akt';k.style.top=q.offsetTop+'px';k.style.height=q.offsetHeight+'px';for(const[a,t]of l){const z=document.createElement('button');z.type='button';z.dataset.ck=a;z.textContent=t;k.append(z)}box.append(k);G=l.length*82+8;r.classList.add('ck');cekA=kapat}on=true;try{box.setPointerCapture(id)}catch{}}
+    const v=Math.min(0,b+dx);koy(v<-G?-G+(v+G)*.25:v)});
+  const up=e=>{if(e.pointerId!==id)return;id=null;if(!on)return;on=false;ban=e.timeStamp;const v=(e.clientX-x0)/Math.max(1,e.timeStamp-t0);e.type==='pointerup'&&(v<-.4||v<.4&&x<-G/2)?koy(-G,true):kapat()};
+  box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up);
+  box.addEventListener('click',e=>{const z=e.target.closest('[data-ck]');if(z){e.stopPropagation();const q=r,a=z.dataset.ck;kapat();return yap(a,q)}if(ban&&e.timeStamp-ban<350){e.stopPropagation();e.preventDefault()}else if(r){e.stopPropagation();e.preventDefault();kapat()}ban=0},true)}
+document.addEventListener('pointerdown',e=>{if(cekA&&!e.target.closest('.akt,.row[data-e]'))cekA()},true);
 /* d.kay verilmişse pencere o düğmeden daire olarak açılır, kapanırken düğmeye toplanır */
 const daire=(d,b)=>{const r=b.getBoundingClientRect(),q=d.getBoundingClientRect(),x=r.x+r.width/2-q.x,y=r.y+r.height/2-q.y,R=Math.hypot(Math.max(x,q.width-x),Math.max(y,q.height-y));return[`circle(${r.width/2}px at ${x}px ${y}px)`,`circle(${Math.ceil(R)}px at ${x}px ${y}px)`]};
 /* Pencereler: telefonda alttan kayan sayfa, üstünden tutup aşağı çekerek kapanır */
@@ -60,4 +71,4 @@ const fade=fn=>{if(off()||!document.startViewTransition)return fn();document.sta
 document.addEventListener('touchstart',()=>{},{passive:true});
 /* Pencerenin gerçekten dışına mı dokunuldu? İç boşluk sayılmaz */
 const out=(e,d)=>{if(e.target!==d||!e.clientX&&!e.clientY)return false;const r=d.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};
-return{out,an,roll,slide,grow,pop,drop,swipe,sheet,thumb,cam,reveal,fade,E,P}})();
+return{out,cek,an,roll,slide,grow,pop,drop,swipe,sheet,thumb,cam,reveal,fade,E,P}})();
