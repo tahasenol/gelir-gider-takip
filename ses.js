@@ -5,14 +5,20 @@ const V={tikla:'AAAAAAAAAAAAAAEA/v8DAPv/BABiAFcFmAq0CLUDKAIjAqf+WQDcASIGMhXpIyMs
 /* Kaydırma sesi (Kadife) burada hesaplanır: ileri giderken 300-400 Hz yükselir, geri giderken alçalır */
 function kadife(f,f2){const F=24000,n=.2*F|0,o=new Float32Array(n);for(let i=0,p=0;i<n;i++){const u=i/n;p+=2*Math.PI*(f+(f2-f)*(u*u*(3-2*u)))/F;o[i]=(Math.sin(p)+.12*Math.sin(2*p))*Math.sin(Math.PI*u)**2*.42}return o}
 try{localStorage.removeItem('defter1-kaydirma')}catch{}
-let ctx=null,B={},acik=true,son={};try{acik=localStorage.getItem('defter1-ses')!=='0'}catch{}
-try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch{}
-/* Tarayıcı sesi ancak bir dokunuşun içinde başlatır */
-function kur(){if(!acik)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;try{if(!ctx){ctx=new C({latencyHint:'interactive'});for(const k in V){const s=atob(V[k]),n=s.length>>1,b=ctx.createBuffer(1,n,24000),d=b.getChannelData(0);for(let i=0;i<n;i++){const q=s.charCodeAt(2*i)|s.charCodeAt(2*i+1)<<8;d[i]=(q>32767?q-65536:q)/32768}B[k]=b}for(const[k,o]of[['ileri',kadife(300,400)],['geri',kadife(400,300)]]){const b=ctx.createBuffer(1,o.length,24000);b.copyToChannel(o,0);B[k]=b}}if(ctx.state!=='running')ctx.resume().catch(()=>{})}catch{ctx=null}}
+let ctx=null,B=null,olc=0,an=0,acik=true,son={};try{acik=localStorage.getItem('defter1-ses')!=='0'}catch{}
+/* Tarayıcı sesi ancak bir dokunuşun içinde başlatır; pahalı hazırlık ise ilk dokunuşu bekletmesin diye önceden, boş anda yapılır */
+function hazirla(){if(ctx||!acik||document.hidden)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch{}
+  try{ctx=new C({latencyHint:'interactive'});an=0;if(B)return;const Y={},koy=(k,d)=>{const b=ctx.createBuffer(1,d.length,24000);b.copyToChannel(d,0);Y[k]=b};for(const k in V){const s=atob(V[k]),n=s.length>>1,d=new Float32Array(n);for(let i=0;i<n;i++){const q=s.charCodeAt(2*i)|s.charCodeAt(2*i+1)<<8;d[i]=(q>32767?q-65536:q)/32768}koy(k,d)}koy('ileri',kadife(300,400));koy('geri',kadife(400,300));B=Y}catch{ctx=null}}
+/* iPhone uygulamadan çıkılınca sesi keser ve dönüşte bazen geri vermez: durum "çalışıyor" görünür ama saat ilerlemez. Bu yüzden çıkışta kapatılır, dönüşte yeniden kurulur; saati duran da yenilenir */
+function kapat(){const c=ctx;ctx=null;try{c?.close().catch(()=>{})}catch{}}
+function kur(){if(!acik)return;const t=performance.now();if(ctx&&ctx.state==='running'){if(an&&t-an>400&&ctx.currentTime===olc)kapat();else if(!an||t-an>400){an=t;olc=ctx.currentTime}}else if(ctx?.state==='closed')ctx=null;
+  if(!ctx)hazirla();if(ctx&&ctx.state!=='running')ctx.resume().catch(()=>{})}
+const bos=()=>(window.requestIdleCallback||(f=>setTimeout(f,300)))(hazirla);addEventListener('load',()=>setTimeout(bos,900));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)kapat();else setTimeout(bos,400)});addEventListener('pagehide',kapat);
 function vur(k,g){const s=ctx.createBufferSource(),v=ctx.createGain();s.buffer=B[k];v.gain.value=g;s.connect(v).connect(ctx.destination);s.start()}
 /* Aynı ses art arda gelirse bir kez çalar; ses henüz uyanmadıysa beklenir, gecikirse vazgeçilir */
-const S={cal(k,g=.5,yon=1){if(k==='kaydir')k=yon<0?'geri':'ileri';if(!acik||!ctx||document.hidden)return;const t=performance.now();if(t-(son[k]??-1e3)<45)return;son[k]=t;if(ctx.state==='running')return vur(k,g);ctx.resume().then(()=>{if(performance.now()-t<250)vur(k,g)}).catch(()=>{})},
-  acik:()=>acik,degis(){acik=!acik;try{acik?localStorage.removeItem('defter1-ses'):localStorage.setItem('defter1-ses','0')}catch{}if(acik){kur();S.cal('onay')}return acik}};
+const S={cal(k,g=.5,yon=1){if(k==='kaydir')k=yon<0?'geri':'ileri';if(!acik||!ctx||document.hidden)return;const t=performance.now();if(t-(son[k]??-1e3)<45)return;son[k]=t;if(ctx.state==='running')return vur(k,g);ctx.resume().then(()=>{if(ctx&&performance.now()-t<400)vur(k,g)}).catch(()=>{})},
+  acik:()=>acik,degis(){acik=!acik;try{acik?localStorage.removeItem('defter1-ses'):localStorage.setItem('defter1-ses','0')}catch{}if(acik){kapat();kur();S.cal('onay')}return acik}};
 for(const n of['touchend','pointerup','keydown'])document.addEventListener(n,kur,{capture:true,passive:true});
 document.addEventListener('click',e=>{kur();const b=e.target.closest?.('button,a,label,select,input[type=checkbox],input[type=radio],#pc');if(b&&!b.disabled)S.cal(b.closest('nav a')?'kaydir':'tikla')},true);
 document.addEventListener('input',e=>{if(e.target.matches?.('input:not([type=checkbox]):not([type=radio]):not([type=date]),textarea'))S.cal('yaz')},true);
