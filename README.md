@@ -6,4 +6,6 @@ Telefonda çalışan sade bir gider defteri. Kayıtlar yalnızca cihazın kendi 
 
 Kurlar her gün `kur.py` ile yenilenir (kaynaklar: npm `@fawazahmed0/currency-api`, hisseler için Yahoo Finance, TÜFE için TCMB).
 
+**Sınamalar:** `test/sinama.mjs` uygulamayı gerçek tarayıcıda, uydurma kayıtlarla dener. Her kod değişikliğinde GitHub'da kendiliğinden çalışır; biri kalırsa sayfa yayımlanmaz.
+
 Lisans ve kaynaklar: Simple Icons (CC0), Arcticons (CC BY-SA 4.0, uyarlandı), Tesseract.js (Apache-2.0), Inter Tight ve IBM Plex Mono (OFL-1.1). Marka adları ve logoları sahiplerine aittir.

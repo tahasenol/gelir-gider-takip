@@ -1,10 +1,19 @@
-/* Çevrimdışı açılış. Büyük ve değişmeyen dosyalar önbellekten, sayfa ve kurlar önce ağdan. Kayıtlar burada tutulmaz. */
-const N='defter-19',ILK=['./','brands.js','ekstre.js','hareket.js','ses.js','yedek.js','kasa.js','sahne.js','simge/180.png','piyasa.js','yazi/yazi.css','manifest.webmanifest'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(N).then(c=>c.addAll(ILK.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
+/* Çevrimdışı açılış. Büyük ve değişmeyen dosyalar önbellekten, sayfa ve kurlar önce ağdan. Kayıtlar burada tutulmaz.
+   N her sürümde artar. SB okuyucu, yazı tipi ve simgeleri tutar; sürümden sürüme kalır, yalnız bu dosyaların kendisi değişirse artırılır */
+const N='defter-20',SB='defter-sabit-1',ILK=['./','brands.js','ekstre.js','hareket.js','ses.js','yedek.js','kasa.js','sahne.js','piyasa.js','yazi/yazi.css','manifest.webmanifest'],
+  ILKS=['simge/180.png',...['ibm-plex-mono-latin-500','ibm-plex-mono-latin-ext-500','inter-tight-latin-ext-wght','inter-tight-latin-wght','vt323-latin-400','vt323-latin-ext-400'].map(x=>`yazi/${x}-normal.woff2`)],
+  sabitMi=p=>/ocr-|tur-model|\.woff2|\.png/.test(p);
+self.addEventListener('install',e=>e.waitUntil((async()=>{await(await caches.open(N)).addAll(ILK.map(u=>new Request(u,{cache:'reload'})));
+  const s=await caches.open(SB);for(const u of ILKS)if(!await s.match(u))await s.add(u);await self.skipWaiting()})()));
 /* 15'ten eski sürümler kendini yenilemeyi bilmez; onlardan geçerken açık sayfa buradan bir kez yenilenir */
-self.addEventListener('activate',e=>e.waitUntil((async()=>{const k=(await caches.keys()).filter(x=>x.startsWith('defter-')&&x!==N);await Promise.all(k.map(x=>caches.delete(x)));await self.clients.claim();if(k.some(x=>+x.slice(7)<15))for(const c of await self.clients.matchAll({type:'window'}))c.navigate?.(c.url).catch(()=>{})})()));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{const k=(await caches.keys()).filter(x=>x.startsWith('defter-')&&x!==N&&x!==SB),s=await caches.open(SB);
+  // eski sürümün önbelleğindeki okuyucu yeniden indirilmesin diye taşınır
+  for(const x of k){const c=await caches.open(x);for(const r of await c.keys())if(sabitMi(new URL(r.url).pathname)&&!await s.match(r,{ignoreSearch:true}))try{await s.put(r,await c.match(r))}catch{}await caches.delete(x)}
+  await self.clients.claim();if(k.some(x=>+x.slice(7)<15))for(const c of await self.clients.matchAll({type:'window'}))c.navigate?.(c.url).catch(()=>{})})()));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
-  e.respondWith((async()=>{const c=await caches.open(N),old=await c.match(e.request,{ignoreSearch:true}),sabit=/ocr-|tur-model|\.woff2|\.png/.test(u.pathname),net=()=>fetch(sabit?e.request:new Request(u.href,{cache:'no-cache'})).then(r=>{if(r.ok)c.put(e.request,r.clone());return r});
+  // elle yenilemedeki kur denetimi doğrudan ağa gider; bağlantı yoksa bunu bilmesi gerekir
+  if(u.pathname.endsWith('/piyasa.js')&&u.searchParams.has('t'))return;
+  e.respondWith((async()=>{const sabit=sabitMi(u.pathname),c=await caches.open(sabit?SB:N),ad=u.origin+u.pathname,old=await c.match(ad),net=()=>fetch(sabit?e.request:new Request(u.href,{cache:'no-cache'})).then(r=>{if(r.ok)c.put(ad,r.clone()).catch(()=>{});return r});
     if(old&&sabit)return old;
     if(!old)return net();
     return Promise.race([net().catch(()=>old),new Promise(r=>setTimeout(()=>r(old),2500))])})())});

@@ -20,4 +20,6 @@ const yuzAc=async()=>coz(await ac0(await prf(un(ham.y.id),un(ham.y.s)),ham.y));
 const met=x=>typeof x==='string'&&x.length>0&&/^[A-Za-z0-9+/=]+$/.test(x),sarili=o=>o&&met(o.i)&&met(o.c)&&met(o.s);
 const gecerli=h=>h?.v===1&&met(h.i)&&met(h.c)&&sarili(h.p)&&h.p.n>=1e5&&h.p.n<=5e6&&(h.y==null||sarili(h.y)&&met(h.y.id));
 return{kur,ac,dene,yaz,yuzKur,yuzAc,gecerli,var:()=>!!ham,acik:()=>!!veri,veri:()=>veri,yuzVar:()=>!!ham?.y,yuzSil:async()=>{await sira;const{y,...h}=ham;diske(h)},sifre:async p=>{const w=await sar(p);await sira;diske({...ham,p:w})},
-  kilitle:()=>{raw=veri=null},ham:()=>ham,koy:h=>{raw=veri=null;diske(h)},sil:()=>{raw=veri=ham=null;localStorage.removeItem(KN)}}})();
+  kilitle:()=>{raw=veri=null},ham:()=>ham,
+  /* Kasa başka sekmede değişince diskteki hali yeniden okunur, bu sekmedeki açık hal bırakılır */
+  tazele:()=>{raw=veri=null;try{ham=JSON.parse(localStorage.getItem(KN))}catch{ham=null}},koy:h=>{raw=veri=null;diske(h)},sil:()=>{raw=veri=ham=null;localStorage.removeItem(KN)}}})();

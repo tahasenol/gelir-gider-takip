@@ -21,7 +21,7 @@ function parse(rows){const out=[];let last=null;for(const{date,text}of rows){
   if(/odeme.{0,3}tesekk|hesaptan odeme|devir/.test(n)||!(a>0))continue;
   const after=rest.slice(m.index+m[0].length,m.index+m[0].length+1);
   const x={n:clean(head),raw:head.trim(),a,d,warn:!date?'Tarihi okunamadı':/[^\s]/.test(after)?'İade olabilir':''};
-  if(tk&&+tk[3]>1&&+tk[2]<=+tk[3])x.t={i:+tk[2],n:+tk[3],a:money(tk[1])||a*tk[3]};
+  if(tk&&(+tk[3]>60||+tk[2]>+tk[3]||+tk[2]<1))x.warn=x.warn||'Taksit sayısı okunamadı';else if(tk&&+tk[3]>1)x.t={i:+tk[2],n:+tk[3],a:money(tk[1])||a*tk[3]};
   out.push(x)}return out}
 
 const js=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no(new Error('Okuma bileşeni yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.'));document.head.append(s)});

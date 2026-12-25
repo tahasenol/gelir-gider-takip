@@ -1,13 +1,26 @@
-# Her sabah kurları yeniler ve sayfayı günceller; elle değişiklikte de çalışır.
+# Kurları günde birkaç kez yeniler, sayfayı günceller. Kod değişikliğinde önce sınamalar koşar; biri kalırsa sayfa yayımlanmaz.
+# main dışındaki dallarda yalnız sınama çalışır.
 name: Kurlar ve sayfa
 on:
-  push: {branches: [main]}
+  push: {branches: ['**']}
   schedule: [{cron: '37 6 * * *'}, {cron: '37 12 * * *'}, {cron: '23 15 * * 1-5'}, {cron: '23 21 * * 1-5'}]
   workflow_dispatch:
-permissions: {contents: write, pages: write, id-token: write}
-concurrency: {group: sayfa, cancel-in-progress: false}
+permissions: {contents: read}
+concurrency: {group: 'sayfa-${{ github.ref }}', cancel-in-progress: false}
 jobs:
+  sinama:
+    # yalnız kur yenilenirken kod değişmez, sınama atlanır
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm i --no-save --no-package-lock playwright@1.63.0 && npx playwright install --with-deps chromium
+      - run: node test/sinama.mjs
   yayin:
+    needs: sinama
+    if: github.ref == 'refs/heads/main' && !cancelled() && (needs.sinama.result == 'success' || needs.sinama.result == 'skipped')
+    permissions: {contents: write, pages: write, id-token: write}
     runs-on: ubuntu-latest
     environment: {name: github-pages, url: '${{ steps.d.outputs.page_url }}'}
     steps:
