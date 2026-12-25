@@ -179,7 +179,7 @@ section{scroll-margin-top:8px}@media(min-width:960px){#ust,#bul,#bar,#hos{grid-c
   <div class="big" id="yeN"></div><p class="sub" id="yeS"></p><div class="bento" id="bento"></div>
   <input class="f" id="yq" type="search" placeholder="Yer ara: Claude, Shell, kira" aria-label="Yer ara" style="margin-top:14px"><div class="rows" id="yrows"></div><button class="more" id="ymore"></button></section>
 </div>
-<footer><p style="margin:0 0 4px;color:var(--mute)">Logolar: Simple Icons (CC0). Çizgi marka simgeleri: <a style="color:inherit" href="https://github.com/Arcticons-Team/Arcticons">Arcticons</a> (<a style="color:inherit" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>), uyarlandı.</p><span id="note"></span> <button id="guv">Yedek ve kilit</button><button id="reset">Örnek defteri gez</button></footer>
+<footer><p style="margin:0 0 4px;color:var(--mute)">Logolar: Simple Icons (CC0). Çizgi marka simgeleri: <a style="color:inherit" href="https://github.com/Arcticons-Team/Arcticons">Arcticons</a> (<a style="color:inherit" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>), uyarlandı.</p><span id="note"></span> <button id="guv">Yedek ve kilit</button><button id="sesB"></button><button id="reset">Örnek defteri gez</button></footer>
 </main>
 <dialog id="dlgP" aria-labelledby="pT"><div class="top"><h2 id="pT">Piyasa</h2><button class="ic" id="pX" aria-label="Kapat"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="rows" id="pB"></div><div id="pE"></div><p class="sub" id="pS"></p></dialog>
 <nav aria-label="Bölümler"><div><a href="#ay" aria-current="true">Ay</a><a href="#dagilim">Dağılım</a><a href="#yerler">Yerler</a><a href="#seyir">Seyir</a><a href="#plan">Plan</a></div>
@@ -203,7 +203,7 @@ section{scroll-margin-top:8px}@media(min-width:960px){#ust,#bul,#bar,#hos{grid-c
 <dialog id="dlgI" aria-labelledby="iT"><div class="top"><h2 id="iT">Ekstreden yükle</h2><button class="ic" id="iShut" aria-label="Kapat"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="iBody"></div><input type="file" id="iFile" accept="image/*" multiple hidden></dialog>
 <div id="toast" role="status" hidden><span id="tT"></span><button id="tU">Geri al</button></div>
 <script src="brands.js"></script><script src="piyasa.js"></script>
-<script src="ekstre.js"></script><script src="hareket.js"></script><script src="yedek.js"></script><script src="kasa.js"></script><script src="sahne.js"></script>
+<script src="ekstre.js"></script><script src="hareket.js"></script><script src="ses.js"></script><script src="yedek.js"></script><script src="kasa.js"></script><script src="sahne.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -739,7 +739,7 @@ let FIY=null;
 // etkileşim
 const drag=(v,on,end)=>{let dn=false;v.addEventListener('pointerdown',e=>{dn=true;on(e,true)});v.addEventListener('pointermove',e=>{if(dn||e.pointerType==='mouse'&&end)on(e)});for(const t of['pointerup','pointercancel','pointerleave'])v.addEventListener(t,e=>{dn=false;if(end&&(e.pointerType!=='mouse'||t==='pointerleave'))end()})};
 drag($('wave'),(e,first)=>{hiz=true;const r=$('wave').getBoundingClientRect(),N=dim(V/12|0,V%12),pp=innerWidth>=960?30:20,z=(e.clientX-r.left-pp)/(r.width-2*pp),kx=e.clientX-r.left-r.width/2,ky=e.clientY-r.top-r.height/2,kr=Math.hypot(kx,ky);if(vw==='kadran'&&(kr<28||kr>92)){if(first&&kr<28&&sel){sel=0;render(1)}return}const d=vw==='kadran'?Math.round((Math.atan2(kx,-ky)/2/Math.PI+1)*N)%N+1:Math.max(1,Math.min(N,vw==='sutun'?Math.ceil(z*N):Math.round(z*(N-1))+1));if(first&&d===sel)sel=0;else if(d===sel){hiz=false;return}else sel=d;render(1);hiz=false});
-Arp.kur($('arp'),(d,ilk)=>{const y=ilk&&d===sel?0:d;if(y===sel)return;hiz=true;sel=y;render(1);hiz=false});Sahne.kur($('pc'),d=>{sel=sel===d?0:d;render(1)});
+Arp.kur($('arp'),(d,ilk)=>{const y=ilk&&d===sel?0:d;if(y===sel)return;Ses.cal('yaz',.4);hiz=true;sel=y;render(1);hiz=false});Sahne.kur($('pc'),d=>{sel=sel===d?0:d;render(1)});
 /* Aya dokununca seçim kalır; aynı aya yeniden dokununca 12 aylık toplama dönülür */
 $('flow').onmousedown=e=>e.preventDefault();$('flow').onclick=e=>{const r=$('flow').getBoundingClientRect(),i=Math.max(0,Math.min(11,Math.floor((e.clientX-r.left-(innerWidth>=960?30:20))/(r.width-(innerWidth>=960?60:40))*12)));fi=fi===i?-1:i;flow()};
 $('seG').onclick=()=>{const T=now();V=key(T.y,T.m)-12+fi;sel=0;all=false;render();git(links[0])};
@@ -770,7 +770,7 @@ $('fc').onchange=()=>touched=true;
 for(const i of['fr0','frm','frt','fa','fk'])$(i).addEventListener('input',()=>{if(!$('fr0').disabled)hint()});
 $('add').onclick=()=>{$('dlg').kay=$('add');open()};$('toImp').onclick=()=>{$('dlg').close();impOpen()};$('toEk').onclick=()=>{$('dlg').close();xEk()};$('shut').onclick=()=>$('dlg').close();$('dlg').onclick=e=>{if(HR.out(e,$('dlg')))$('dlg').close()};
 for(const i of['rows','rules','panel','bento','yrows'])$(i).onclick=e=>{const o=e.target.closest('[data-o]');if(o)return xGo(o.dataset.o);const b=e.target.closest('[data-m]');if(!b)return;const k=b.dataset.e&&L.find(x=>x.id===b.dataset.e);k?open(k):place(b.dataset.m)};
-let tm;const toast=t=>{(document.querySelector('dialog[open]:not(.out)')||document.body).append($('toast'));$('tU').hidden=!undo;$('tT').textContent=t;$('toast').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,6000)};
+let tm;const toast=t=>{(document.querySelector('dialog[open]:not(.out)')||document.body).append($('toast'));$('tU').hidden=!undo;$('tT').textContent=t;$('toast').hidden=false;Ses.cal('onay');clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,6000)};
 /* Örnek defterdeki denemeler kaydedilmez; gerçek defter ilk gerçek kayıtla başlar */
 const act=(t,fn,real=mine)=>{undo={L:structuredClone(L),mine,A:structuredClone(A)};fn();if(real)store();else MC.clear();$('dlg').close();render();toast(t)};
 
@@ -837,6 +837,7 @@ $('del').onclick=()=>{const T=now(),K=key(T.y,T.m),id=edit.e.id,run=$('del').tex
 $('guv').onclick=()=>xGuv();
 $('dAll').onclick=()=>{const id=edit.e.id;act('Geçmişiyle birlikte silindi',()=>L=L.filter(x=>x.id!==id))};
 $('tU').onclick=()=>{if(!undo)return;L=undo.L;MC.clear();A=undo.A;keepA();if(undo.mine)store();else{mine=false;try{localStorage.removeItem('defter1')}catch{}}undo=null;$('toast').hidden=true;render();if($('dlgM').open)place(pn,true);if($('dlgX').open)gelir(simdi())?xKalan():$('dlgX').close()};
+{const y=()=>$('sesB').textContent=Ses.acik()?'Sesleri kapat':'Sesleri aç';y();$('sesB').onclick=()=>{Ses.degis();y()}}
 $('reset').onclick=()=>{mine=false;L=sample();MC.clear();try{localStorage.removeItem('defter1')}catch{}undo=null;sel=0;cat=-1;render();scrollTo(0,0)};
 $('hos').onclick=e=>{const b=e.target.closest('[data-b]')?.dataset.b;if(b==='ekstre')impOpen();else if(b==='elle')open();else if(b==='yedek')yDon();else if(b==='bos'){undo={L:structuredClone(L),mine,A:structuredClone(A)};L=[];store();sel=0;cat=-1;HR.fade(render);toast('Defteriniz hazır');scrollTo(0,0)}};
 addEventListener('keydown',e=>{if(e.key.toLowerCase()==='n'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!document.querySelector('dialog[open]')&&!e.target.matches('input')){e.preventDefault();$('add').onclick()}});
