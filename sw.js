@@ -1,6 +1,6 @@
 /* Çevrimdışı açılış. Büyük ve değişmeyen dosyalar önbellekten, sayfa ve kurlar önce ağdan. Kayıtlar burada tutulmaz.
    N her sürümde artar. SB okuyucu, yazı tipi ve simgeleri tutar; sürümden sürüme kalır, yalnız bu dosyaların kendisi değişirse artırılır */
-const N='defter-23',SB='defter-sabit-1',ILK=['./','brands.js','ekstre.js','hareket.js','ses.js','yedek.js','kasa.js','sahne.js','sallan.js','simge/desen-dolar.svg','simge/desen-altin.svg','simge/desen-lira.svg','piyasa.js','yazi/yazi.css','manifest.webmanifest'],
+const N='defter-24',SB='defter-sabit-1',ILK=['./','brands.js','ekstre.js','hareket.js','ses.js','yedek.js','kasa.js','sahne.js','sallan.js','simge/desen-dolar.svg','simge/desen-altin.svg','simge/desen-lira.svg','piyasa.js','yazi/yazi.css','manifest.webmanifest'],
   ILKS=['simge/180.png',...['ibm-plex-mono-latin-500','ibm-plex-mono-latin-ext-500','inter-tight-latin-ext-wght','inter-tight-latin-wght','vt323-latin-400','vt323-latin-ext-400'].map(x=>`yazi/${x}-normal.woff2`)],
   sabitMi=p=>/ocr-|tur-model|\.woff2|\.png/.test(p);
 self.addEventListener('install',e=>e.waitUntil((async()=>{await(await caches.open(N)).addAll(ILK.map(u=>new Request(u,{cache:'reload'})));

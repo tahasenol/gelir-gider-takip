@@ -75,6 +75,13 @@ function cam(box,sec,git){const g=document.createElement('i');g.className='cam';
   for(const n of['pointerup','pointercancel'])box.addEventListener(n,bit);box.addEventListener('dragstart',e=>e.preventDefault());box.addEventListener('contextmenu',e=>e.preventDefault());
   box.addEventListener('click',e=>{if(ban&&e.timeStamp-ban<350){e.stopPropagation();e.preventDefault()}ban=0},true);
   new ResizeObserver(yer).observe(box);yer();return yer}
+/* Kendi akan şerit elle iki yana kaydırılır, bırakınca hızını yavaşça yitirip akışa döner. Akış bir CSS animasyonudur; burada yalnız zamanı ileri geri alınır */
+function serit(box){let id=null,on=false,x0=0,lx=0,lt=0,v=0,raf=0,tm=0,ban=0;const an_=()=>box.firstElementChild?.getAnimations?.()[0],kay=dx=>{const a=an_(),w=box.firstElementChild?.offsetWidth/2;if(!a||!w)return;const T=a.effect.getComputedTiming().duration;a.currentTime=(((+a.currentTime||0)-dx/w*T)%T+T)%T};
+  const birak=()=>{tm=setTimeout(()=>box.classList.remove('tutuk'),500)},dur=()=>{cancelAnimationFrame(raf);clearTimeout(tm);raf=0};
+  box.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button||!an_())return;id=e.pointerId;x0=lx=e.clientX;lt=e.timeStamp;on=!!raf;v=0;dur();box.classList.add('tutuk')});
+  box.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;if(!on){if(Math.abs(e.clientX-x0)<7)return;on=true;lx=e.clientX;lt=e.timeStamp}try{box.setPointerCapture(id)}catch{}const dx=e.clientX-lx,dt=Math.max(1,e.timeStamp-lt);v=v*.6+dx/dt*.4;lx=e.clientX;lt=e.timeStamp;kay(dx)});
+  const up=e=>{if(e.pointerId!==id)return;id=null;if(!on)return birak();on=false;ban=e.timeStamp;if(e.type!=='pointerup'||e.timeStamp-lt>90)v=0;v=Math.max(-3,Math.min(3,v));let t0=performance.now();const ad=t=>{const d=Math.min(40,Math.max(0,t-t0));t0=t;v*=Math.exp(-d/420);if(Math.abs(v)<.03){raf=0;return birak()}kay(v*d);raf=requestAnimationFrame(ad)};raf=requestAnimationFrame(ad)};
+  box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up);box.addEventListener('click',e=>{if(ban&&e.timeStamp-ban<350){e.stopImmediatePropagation();e.preventDefault()}ban=0},true)}
 /* Bölümler ilk kez göründüğünde yerine oturur */
 function reveal(l,fx={}){if(!('IntersectionObserver'in window))return;const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){io.unobserve(e.target);if(e.boundingClientRect.top>innerHeight*.6)an(e.target,{transform:['translateY(34px)','none'],opacity:[.2,1]},{duration:620});fx[e.target.id]?.()}},{rootMargin:'0px 0px -4% 0px'});for(const x of l)io.observe(x)}
 /* Bütün ekranı ilgilendiren değişim: yumuşak geçiş */
@@ -82,4 +89,4 @@ const fade=fn=>{if(off()||!document.startViewTransition)return fn();document.sta
 document.addEventListener('touchstart',()=>{},{passive:true});
 /* Pencerenin gerçekten dışına mı dokunuldu? İç boşluk sayılmaz */
 const out=(e,d)=>{if(e.target!==d||!e.clientX&&!e.clientY)return false;const r=d.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};
-return{out,cek,asagi,an,roll,slide,grow,pop,drop,swipe,sheet,thumb,cam,reveal,fade,E,P}})();
+return{out,cek,serit,asagi,an,roll,slide,grow,pop,drop,swipe,sheet,thumb,cam,reveal,fade,E,P}})();
