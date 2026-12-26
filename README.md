@@ -30,6 +30,8 @@ Bağlantıya telefondan ilk kez dokunana uygulama, telefonuna ve tarayıcısına
 
 ## Geliştirme
 
+Kurulu uygulama dosyaları önbellekten açar. Kod değişince `sw.js` içindeki sürüm (`N`) artırılmalıdır, yoksa yenilik telefonlara ulaşmaz.
+
 Kurlar her gün `kur.py` ile yenilenir (kaynaklar: npm `@fawazahmed0/currency-api`, hisseler için Yahoo Finance, TÜFE için TCMB).
 
 **Sınamalar:** `test/sinama.mjs` uygulamayı gerçek tarayıcıda, uydurma kayıtlarla dener. Her kod değişikliğinde GitHub'da kendiliğinden çalışır; biri kalırsa sayfa yayımlanmaz.

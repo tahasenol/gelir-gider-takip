@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr" data-sayfa="ay">
+<html lang="tr" data-sayfa="ay" class="yuk">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -10,6 +10,8 @@
 <meta name="theme-color" media="(prefers-color-scheme:light)" content="#ffffff"><meta name="theme-color" media="(prefers-color-scheme:dark)" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Defter"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="simge/180.png"><link rel="icon" href="simge/192.png">
+<!-- Sayfa içindeki CSP yüzünden Chrome betikleri önceden aramaz; burada adları verilmezse sırayla iner -->
+<link rel="preload" as="script" href="brands.js"><link rel="preload" as="script" href="piyasa.js"><link rel="preload" as="script" href="ekstre.js"><link rel="preload" as="script" href="hareket.js"><link rel="preload" as="script" href="ses.js"><link rel="preload" as="script" href="yedek.js"><link rel="preload" as="script" href="kasa.js"><link rel="preload" as="script" href="sahne.js"><link rel="preload" as="script" href="kurulum.js"><link rel="preload" as="script" href="tur.js">
 <link rel="stylesheet" href="yazi/yazi.css">
 <script>/* Tema: seçime göre; "saat" 07-19 arası açık, sonrası koyu. Maaş günü renk Dolar yeşiline döner, o gün elle renk seçilirse dönmez */
 window.Tema=()=>{try{const L=localStorage,g=k=>L.getItem("defter1-"+k),D=document.documentElement.dataset,n=new Date,h=n.getHours();let t=g("tema")||"",r=g("renk")||"";if(r==="mavi"||r==="lila")r="";if(t==="saat")t=h>=7&&h<19?"light":"dark";
@@ -179,6 +181,8 @@ nav div{transition:background-color .4s}.tgn *,.tgn *::before,.tgn *::after{tran
 .lab{display:grid;gap:5px;font-size:14px;color:var(--mute);margin-top:12px}select.f{width:100%;height:48px;border:0;border-radius:14px;background:var(--cell);color:var(--ink);padding:0 14px;font:16px "Inter Tight",sans-serif;appearance:none}
 section{scroll-margin-top:8px}@media(min-width:960px){#cek,#ust,#bul,#bar,#hos,#uyr{grid-column:1/-1}.bos .col:has(#one){order:1}.bos .col:has(#ay){order:2}#hos .ok1{max-width:640px}}
 @supports(padding:env(safe-area-inset-top)){main{padding-top:max(8px,env(safe-area-inset-top))}}
+/* Betikler inene dek yarım sayfa yerine küçük bir halka görünür; ilk çizimde .yuk kalkar */
+.yuk body>*{visibility:hidden}.yuk body::before{content:"";position:fixed;inset:0;margin:auto;width:44px;height:44px;border-radius:50%;border:5px solid var(--cell);border-top-color:var(--pay);animation:yukD 1s linear infinite,yukG .3s .35s backwards}@keyframes yukD{to{rotate:1turn}}@keyframes yukG{from{opacity:0}}@media(prefers-reduced-motion:reduce){.yuk body::before{animation:none}}
 /* Ana ekrana ekleme (kurulum.js): üstte telefon çizimi, altta adımlar */
 #kur{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border-radius:0;background:var(--bg);overflow:auto}#kur::before,#kur [hidden]{display:none}#kur[open]{display:flex;flex-direction:column}
 #kurR{flex:1 1 150px;min-height:150px;max-height:340px;position:relative;margin-top:max(14px,env(safe-area-inset-top))}#kurR svg{position:absolute;inset:0;width:100%;height:100%;animation:kurGir .42s cubic-bezier(.22,1,.36,1)}@keyframes kurGir{from{opacity:0;transform:translateY(8px)}}#kurR .alttan{-webkit-mask:linear-gradient(#0000,#000 26%);mask:linear-gradient(#0000,#000 26%)}#kurR .ustten{-webkit-mask:linear-gradient(#000 74%,#0000);mask:linear-gradient(#000 74%,#0000)}
@@ -1016,7 +1020,7 @@ for(const a of links)a.onclick=e=>{e.preventDefault();git(a)};
 let gun=now().s;document.addEventListener('visibilitychange',()=>{if(document.hidden)return;esle();const T=now();if(T.s!==gun){const o=kOf(gun);gun=T.s;if(V===o){V=key(T.y,T.m);sel=0}}render();sorMaas()});for(const d of document.querySelectorAll('dialog'))d.addEventListener('close',()=>{if(d.contains($('toast')))document.body.append($('toast'))});
 const ro=new ResizeObserver(()=>{wave();flow()});ro.observe($('ay'));ro.observe($('seyir'));
 for(const d of document.querySelectorAll('dialog'))HR.sheet(d);
-render();Yedek.baslat();setTimeout(sorMaas,600);if(!mine&&!oku0('defter1-tur')){if(Kur.uygun()&&!document.querySelector('dialog[open],#kl'))Kur.ac(turAc);else setTimeout(()=>{if(!document.querySelector('dialog[open]'))turAc()},900)}navT=HR.cam(document.querySelector('nav div'),sec,git);for(const x of document.querySelectorAll('.seg'))HR.thumb(x,':checked');
+render();Yedek.baslat();HD.classList.remove('yuk');setTimeout(sorMaas,600);if(!mine&&!oku0('defter1-tur')){if(Kur.uygun()&&!document.querySelector('dialog[open],#kl'))Kur.ac(turAc);else setTimeout(()=>{if(!document.querySelector('dialog[open]'))turAc()},900)}navT=HR.cam(document.querySelector('nav div'),sec,git);for(const x of document.querySelectorAll('.seg'))HR.thumb(x,':checked');
 var wAc=()=>vw==='bilgisayar'||vw==='arp'?0:vw==='kadran'?$('wave').querySelectorAll('.is').forEach((x,i)=>HR.an(x,{opacity:[0,x.getAttribute('opacity')]},{duration:260,delay:i*22})):HR.an($('wave'),{clipPath:['inset(0 100% 0 0)','inset(0 0 0 0)']},{duration:1000,easing:'cubic-bezier(.5,0,.2,1)'});wAc();
 setTimeout(()=>{if(scrollY<200)dalga()},700);let gizT=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)gizT=Date.now();else if(Date.now()-gizT>1500&&scrollY<200&&!document.querySelector('dialog[open]'))setTimeout(canlan,250)});
 /* Yenileme: kurlar ve uygulama sürümü denetlenir. Kur değişmişse sayfa yeniden açılır; Kasa açıkken bölünmez */
@@ -1034,7 +1038,7 @@ const hot=window.claude?.hot;hot?.snapshot?.(()=>$('dlg').open&&!edit?{f:[$('fa'
 hot?.ready?.(d=>{if(d?.f){open();const[a,n,c,r,t,k]=d.f;$('fa').value=a;$('fn').value=n;pick(c);$({0:'fr0',m:'frm',t:'frt'}[r]).checked=true;$('fd').value=t;$('fk').value=k;touched=true;hint()}});
 }
 </script>
-<script>if('serviceWorker'in navigator&&location.protocol==='https:'||location.hostname==='localhost'){const S=navigator.serviceWorker;let r=null,son=Date.now(),yeni=false;const ilk=!S?.controller,t0=Date.now();
+<script>document.documentElement.classList.remove('yuk');if('serviceWorker'in navigator&&location.protocol==='https:'||location.hostname==='localhost'){const S=navigator.serviceWorker;let r=null,son=Date.now(),yeni=false;const ilk=!S?.controller,t0=Date.now();
 /* Yeni sürüm gelince sayfa yenilenir: açılışta hemen, kullanım sırasında uygulamadan çıkılınca. Açık pencere, kilit ya da Kasa bölünmez */
 const yen=()=>{if(yeni&&!document.querySelector('dialog[open],#kl')&&!Kasa.acik()&&(document.hidden||Date.now()-t0<6e3)){yeni=false;location.reload()}};
 S?.register('sw.js',{updateViaCache:'none'}).then(x=>{r=x}).catch(()=>{});S?.addEventListener('controllerchange',()=>{if(ilk&&!yeni&&Date.now()-t0<3e4)return;yeni=true;yen()});
