@@ -23,6 +23,8 @@ Telefonda çalışan sade bir gider defteri. Kayıtlar yalnızca cihazın kendi 
 
 ## Kurma
 
+Bağlantıya telefondan ilk kez dokunana uygulama, telefonuna ve tarayıcısına uyan adımları çizimle gösterir (`kurulum.js`). Aynı pencere Araçlar → Ana ekrana ekle ile yeniden açılır.
+
 - **iPhone:** sayfayı Safari'de açın, Paylaş → Ana Ekrana Ekle.
 - **Android:** sayfayı Chrome'da açın, menü → Ana ekrana ekle.
 

@@ -2,7 +2,7 @@
    Karttaki küçük arp ilerlemeyi gösterir: her adım bir ip, gelinen adımın boncuğu aşağı iner. Pencere ilk açılışta kurulur. */
 var Tur=(()=>{
 const $=i=>document.getElementById(i),nav=k=>`nav a[href="#${k}"]`;
-/* s: sayfa, k: boncuk ve ışık rengi, a: açıkta kalan yer (dizi tek alan sayılır), b: ikinci okun hedefi, im: simge, p: açıklık payı, ku: yalnız tarayıcıda gösterilir */
+/* s: sayfa, k: boncuk ve ışık rengi, a: açıkta kalan yer (dizi tek alan sayılır), b: ikinci okun hedefi, im: simge, p: açıklık payı */
 const ADIM=[
  {s:'ay',k:4,ad:'Deftere hoş geldiniz',y:'Bir dakikada bölümleri gezelim. Okların gösterdiği yere bakın; kartı yana kaydırarak da ilerleyebilirsiniz.',im:'M12 3.500a8.500 8.500 0 1 1-8.500 8.500M10.500 7.500v9c3 0 5-1.800 5-4.500M8.500 11.700l5-2M8.500 14.200l5-2'},
  {s:'ay',k:0,a:['.amt','#wv'],ad:'Ayınız tek bakışta',y:'Her ip bir gün. İp ne kadar uzunsa o gün o kadar harcanmıştır, boncuğun rengi kategoriyi söyler.',im:'M3.500 4.500h17M7 4.500v8M12 4.500v13M17 4.500v5M7 14.500h.01M12 19.500h.01M17 11.500h.01'},
@@ -14,10 +14,8 @@ const ADIM=[
  {s:'analiz',k:6,a:['#dagilim .dnv','#tab'],b:nav('analiz'),ad:'Para nereye gitti?',y:'Kategorilerin payı ve önceki döneme göre farkı. Aşağıda en çok harcadığınız yerler ve son 12 ayın seyri var.'},
  {s:'sabit',k:1,a:['#rules'],b:nav('sabit'),ad:'Sabit giderler ve taksitler',y:'Kira, abonelik ve taksitleri bir kez yazın, her ay kendiliğinden işlensin. Sıradaki ödeme en üstte durur.'},
  {s:'arac',k:0,a:['#arL .rows'],b:nav('arac'),ad:'Almadan önce sorun',y:'“Alabilir miyim?” alımın nakit akışınıza etkisini gösterir. Kasa yatırımlarınızı ayrı parolayla saklar; abonelik, taksit ve kategori sınırları hemen altında.'},
- {s:'arac',k:4,a:['#arL [data-o=guv]'],ad:'Yedek ve kilit',y:'Kayıtlarınız yalnızca bu telefonda durur. Şifreli yedek alın, girişi kilitleyin, isterseniz Excel’e aktarın.',im:'M12 3.500l7 3v5c0 4.500-3 7.500-7 9-4-1.500-7-4.500-7-9v-5zM9 12l2 2 4-4'},
- {s:'ay',k:5,ku:1,ad:'Son adım: ana ekrana ekleyin',y:'',im:'M12 14.500V3M8 6.500l4-4 4 4M7.500 10h-2v11h13V10h-2'}];
+ {s:'arac',k:4,a:['#arL [data-o=guv]'],ad:'Yedek ve kilit',y:'Kayıtlarınız yalnızca bu telefonda durur. Şifreli yedek alın, girişi kilitleyin, isterseniz Excel’e aktarın.',im:'M12 3.500l7 3v5c0 4.500-3 7.500-7 9-4-1.500-7-4.500-7-9v-5zM9 12l2 2 4-4'}];
 const BOS=[0,0,0,0],OK=54,az=()=>matchMedia('(prefers-reduced-motion:reduce)').matches,kis=(x,a,b)=>Math.max(a,Math.min(b,x)),yv=x=>Math.round(x*10)/10;
-const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1,tel=ios||/Android/.test(navigator.userAgent),kurulu=()=>navigator.standalone||matchMedia('(display-mode:standalone)').matches;
 const bul=q=>{const e=document.querySelector(q);return e&&e.getClientRects().length?e:null};
 const kutu=l=>{const r=(l||[]).map(bul).filter(Boolean).map(x=>x.getBoundingClientRect()).filter(x=>x.width&&x.height);return r.length?[Math.min(...r.map(x=>x.left)),Math.min(...r.map(x=>x.top)),Math.max(...r.map(x=>x.right)),Math.max(...r.map(x=>x.bottom))]:null};
 const yol=([x,y,X,Y])=>{if(X-x<2||Y-y<2)return'';const r=Math.min(24,(X-x)/2,(Y-y)/2),k=(a,b)=>`A${r} ${r} 0 0 1 ${yv(a)} ${yv(b)}`;return`M${yv(x+r)} ${y}H${yv(X-r)}${k(X,y+r)}V${yv(Y-r)}${k(X-r,Y)}H${yv(x+r)}${k(x,Y-r)}V${yv(y+r)}${k(x+r,y)}Z`};
@@ -31,8 +29,8 @@ function kur(){const d=document.createElement('dialog');d.id='tur';d.setAttribut
 /* git: sayfa değiştirir, bitti: tur kapanınca çağrılır */
 return function(git,bitti){
  const d=$('tur')||kur();if(d.open)return;
- // boş defterde görünmeyen bölümler atlanır; ana ekrana ekleme yalnız telefonun tarayıcısında anlatılır
- const gz=['analiz','sabit'].filter(k=>document.querySelector(nav(k)).classList.contains('gizle')),L=ADIM.filter(x=>!gz.includes(x.s)&&(!x.ku||tel&&!kurulu())),SON=L.length-1;
+ // boş defterde görünmeyen bölümler atlanır
+ const gz=['analiz','sabit'].filter(k=>document.querySelector(nav(k)).classList.contains('gizle')),L=ADIM.filter(x=>!gz.includes(x.s)),SON=L.length-1;
  const K=$('turK'),P=$('turP'),O=[...d.querySelectorAll('.turOk')],H=[[...BOS],[...BOS]];let i=0,son='',ilk=true,sonY=null,kx=null,kd=0;
  $('turN').innerHTML=L.slice(1).map(x=>`<i style="--k:var(--c${x.k})"></i>`).join('');
  const kare=()=>{if(!d.open)return;const W=innerWidth,V=innerHeight,X=L[i],h=K.offsetHeight,pay=(q,p)=>q&&[Math.max(6,q[0]-p),Math.max(6,q[1]-p),Math.min(W-6,q[2]+p),Math.min(V-6,q[3]+p)],a=pay(kutu(X.a),X.p??8),b=pay(X.b&&kutu([X.b]),4);
@@ -47,7 +45,7 @@ return function(git,bitti){
    if(G._s===s)return;G._s=s;G.toggleAttribute('hidden',!s);if(s){const[g,u]=s.split('|');G.children[0].setAttribute('d',g);G.children[1].setAttribute('d',u);G.style.setProperty('--iy',alta?'5px':'-5px')}});
   requestAnimationFrame(kare)};
  const adim=n=>{d.classList.toggle('geri',n<i);i=n;const X=L[i];git(X.s);d.style.setProperty('--v',`var(--c${X.k})`);d.classList.toggle('bas',!i);
-  $('turAd').textContent=X.ad;$('turY').textContent=X.ku?(ios?'Safari’de Paylaş’a dokunup “Ana Ekrana Ekle”yi seçin.':'Tarayıcının menüsünden “Ana ekrana ekle”yi seçin.')+' Defterinizi oradan başlatın: tarayıcıda yazdıklarınız oraya geçmeyebilir.':X.y;
+  $('turAd').textContent=X.ad;$('turY').textContent=X.y;
   d.querySelector('.turD svg').innerHTML=X.im?`<path d="${X.im}"/>`:document.querySelector(X.b+' svg').innerHTML;$('turS').textContent=i?`${i} / ${SON}`:'';[...$('turN').children].forEach((x,k)=>x.className=k<i-1?'gec':k===i-1?'on':'');
   $('turB').hidden=!i;$('turX').hidden=i===SON;$('turI').textContent=i?i===SON?'Başla':'İleri':'Gezelim';d.classList.remove('gir');void K.offsetWidth;d.classList.add('gir');
   scrollTo({top:0,behavior:'instant'});const r=kutu(X.a);if(r&&r[3]>innerHeight-K.offsetHeight-OK*(X.b?2:1)-(X.b?80:36))scrollTo({top:Math.max(0,r[1]-64),behavior:'instant'});$('turAd').focus({preventScroll:true})};
