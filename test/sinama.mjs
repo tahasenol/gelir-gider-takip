@@ -11,12 +11,17 @@ await new Promise(r=>sunucu.listen(0,'127.0.0.1',r));const URL0=`http://localhos
 const T0='2026-12-25T10:00:00+03:00',ay=(y,m)=>y*12+m-1,e=(id,n,a,d,r=0,x={})=>({id,n,c:1,a,d,r,...x}),satir=(n,a,d,x={})=>({n,a,d,raw:n,warn:'',...x});
 const b=await chromium.launch(),baglam=(o={})=>b.newContext({viewport:{width:402,height:874},isMobile:true,hasTouch:true,locale:'tr-TR',timezoneId:'Europe/Istanbul',serviceWorkers:'block',reducedMotion:'reduce',...o});
 async function ac(c,L,A,saat=T0){const p=await c.newPage();p.hata=[];p.on('pageerror',x=>p.hata.push(x.message));if(saat)await p.clock.setFixedTime(new Date(saat));
-  await p.addInitScript(([L,A])=>{if(sessionStorage.s)return;sessionStorage.s=1;if(L)localStorage.setItem('defter1',JSON.stringify(L));if(A)localStorage.setItem('defter1-ayar',JSON.stringify(A))},[L,A]);await p.goto(URL0);await p.waitForFunction(()=>window.__t);return p}
+  await p.addInitScript(([L,A])=>{if(sessionStorage.s)return;sessionStorage.s=1;localStorage.setItem('defter1-tur','1');if(L)localStorage.setItem('defter1',JSON.stringify(L));if(A)localStorage.setItem('defter1-ayar',JSON.stringify(A))},[L,A]);await p.goto(URL0);await p.waitForFunction(()=>window.__t);return p}
 const ekle=(p,n,a='50')=>p.evaluate(([n,a])=>{const $=i=>document.getElementById(i);$('add').click();$('fa').value=a;$('fn').value=n;$('form').requestSubmit()},[n,a]);
 const isle=(p,l)=>p.evaluate(l=>{__t.xGo('eksyukle');__t.review(l,null,0);document.getElementById('iGo').click()},l);
 const aylar=(p,l)=>p.evaluate(l=>l.map(k=>__t.sum(__t.month(k))),l);
 
 const S={
+async 'tanıtım turu ilk açılışta gelir, bitince bir daha açılmaz'(c){const p=await c.newPage(),h=[];p.on('pageerror',x=>h.push(x.message));await p.clock.setFixedTime(new Date(T0));await p.goto(URL0);await p.waitForSelector('#tur[open]');const s=()=>p.evaluate(()=>document.documentElement.dataset.sayfa),g=[];
+  for(let n=0;n<20&&await p.isVisible('#tur');n++){await p.waitForTimeout(60);const[k,v]=await p.evaluate(()=>{const r=document.getElementById('turK').getBoundingClientRect();return[[r.top,r.bottom],innerHeight]});assert(k[0]>=0&&k[1]<=v,`kart ekrandan taşıyor: ${n}`);g.push(await s());await p.click('#turI')}
+  assert.deepEqual([...new Set(g)],['ay','analiz','sabit','arac']);await p.waitForFunction(()=>document.documentElement.dataset.sayfa==='ay');await p.reload();await p.waitForFunction(()=>window.__t);await p.waitForTimeout(1200);assert.equal(await p.locator('#tur').count(),0);
+  // Araçlar'dan yeniden açılır; boş defterde görünmeyen bölümler atlanır
+  await p.evaluate(()=>{document.querySelector('#hos [data-b=bos]').click();document.querySelector('nav a[href="#arac"]').click()});await p.click('#arL [data-o=tur]');const b=await p.locator('#turN i').count();await p.evaluate(()=>document.querySelector('#turI').click());assert.equal(b,await p.evaluate(()=>+document.getElementById('turS').textContent.split('/')[1]));assert(b<g.length-1);await p.click('#turX');assert(!await p.isVisible('#tur'));assert.deepEqual(h,[])},
 async 'yedek geri açılır, bozuk kayıt baştan söylenir'(c){const p=await ac(c,[],{m:[]});const o=await p.evaluate(async()=>{const k=await Yedek.anahtar('1234567890'),r=(x={})=>({id:'k1',n:'Deneme',c:1,a:5,d:'2026-01-01',r:0,...x}),dene=async L=>{try{const t=await Yedek.sifrele(k,{L,A:{m:[],tp:30000},no:[]});return(await Yedek.coz(Yedek.oku(t),'1234567890')).L.length}catch(e){return e.message}};
     return[await dene([r()]),await dene([r({r:112})]),await dene([r({n:'a'.repeat(420)})]),await dene([r({h:{24300:12.5},r:'m'})]),await dene([r({a:NaN})])]});
   assert.deepEqual(o.slice(0,4),[1,1,1,1]);assert.match(o[4],/“Deneme” kaydı yedeğe uygun değil/)},
