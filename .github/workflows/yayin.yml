@@ -41,7 +41,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Günlük kurlar" piyasa.js && git push
-      - run: mkdir _s && cp -r *.html *.js *.webmanifest yazi simge _s/
+      - run: mkdir _s && cp -r *.html *.js *.webmanifest yazi simge _s/ && node csp.mjs _s/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: {path: _s}

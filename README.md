@@ -36,6 +36,16 @@ Kurlar her gün `kur.py` ile yenilenir (kaynaklar: npm `@fawazahmed0/currency-ap
 
 **Sınamalar:** `test/sinama.mjs` uygulamayı gerçek tarayıcıda, uydurma kayıtlarla dener. Her kod değişikliğinde GitHub'da kendiliğinden çalışır; biri kalırsa sayfa yayımlanmaz.
 
+**Güvenlik kuralı:** yayın sırasında `csp.mjs`, sayfanın güvenlik kuralına (CSP) satır içi betiklerin özetini yazar; başka satır içi kod çalışmaz.
+
 **Tanıtım görselleri:** `node tanitim/gorsel.mjs`, uygulamanın gerçek ekranlarını uydurma kayıtlarla çekip `tanitim/gorsel/` klasörüne ve bağlantı önizlemesi olan `simge/paylas.jpg` dosyasına yazar. Turun adımları `tur.js` içindedir.
 
-Lisans ve kaynaklar: Simple Icons (CC0), Arcticons (CC BY-SA 4.0, uyarlandı), Tesseract.js (Apache-2.0), Inter Tight, IBM Plex Mono ve Newsreader (OFL-1.1). Marka adları ve logoları sahiplerine aittir.
+## Lisans ve kaynaklar
+
+Simple Icons (CC0), Arcticons (CC BY-SA 4.0, uyarlandı), Tesseract.js (Apache-2.0), Inter Tight, IBM Plex Mono ve Newsreader (OFL-1.1). Marka adları ve logoları sahiplerine aittir. Tesseract lisansı `lisanslar/` klasöründedir.
+
+Gider defteri'nin kendisi açık kaynak değildir, tüm hakları saklıdır ([LICENSE](LICENSE)). Arcticons'tan uyarlanan simgeler CC BY-SA 4.0 ile kalır.
+
+---
+
+**In English:** Gider defteri is a free, installable expense tracker in Turkish. It reads bank statement screenshots on the device, and records never leave it. The investment section and backups are encrypted.

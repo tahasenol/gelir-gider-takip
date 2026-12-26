@@ -1,6 +1,6 @@
 // Yayın öncesi sınamalar. Çalıştırma: npm i --no-save playwright && npx playwright install chromium && node test/sinama.mjs [ad]
 // Bütün kayıtlar uydurmadır. Uygulama gerçek tarayıcıda açılır, iç işlevlere index.html'deki SINAMA satırından erişilir.
-import {createServer} from 'node:http';import {readFile} from 'node:fs/promises';import {createRequire} from 'node:module';import {fileURLToPath} from 'node:url';import path from 'node:path';import assert from 'node:assert/strict';
+import {createServer} from 'node:http';import {execFileSync} from 'node:child_process';import {tmpdir} from 'node:os';import {readFile,mkdtemp,copyFile} from 'node:fs/promises';import {createRequire} from 'node:module';import {fileURLToPath} from 'node:url';import path from 'node:path';import assert from 'node:assert/strict';
 const {chromium}=createRequire(import.meta.url)('playwright');
 const KOK=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),TIP={html:'text/html',js:'text/javascript',css:'text/css',png:'image/png',svg:'image/svg+xml',woff2:'font/woff2',webmanifest:'application/manifest+json'};
 const KANCA='window.__t={get L(){return L},set L(v){L=v;MC.clear();iz=null},get A(){return A},set A(v){A=v;gunA();iz=null},gercek(){mine=true},review,commit,bekleyen,hyGun,izim,render,month,sum,akis,xGo,xSkor,xAyK,csv,store,now,open,get I(){return I}};';
@@ -17,6 +17,9 @@ const isle=(p,l)=>p.evaluate(l=>{__t.xGo('eksyukle');__t.review(l,null,0);docume
 const aylar=(p,l)=>p.evaluate(l=>l.map(k=>__t.sum(__t.month(k))),l);
 
 const S={
+async 'yayındaki güvenlik kuralı uygulamayı engellemez, satır içi kodu engeller'(c){const t=path.join(await mkdtemp(path.join(tmpdir(),'csp-')),'index.html');await copyFile(path.join(KOK,'index.html'),t);execFileSync(process.execPath,[path.join(KOK,'csp.mjs'),t]);const h=await readFile(t,'utf8');assert(!/script-src[^;"]*'unsafe-inline'/.test(h));
+  const p=await c.newPage(),k=[];p.on('pageerror',x=>k.push(x.message));p.on('console',m=>/Content Security Policy/.test(m.text())&&k.push(m.text()));await p.addInitScript(()=>localStorage.setItem('defter1-tur','1'));await p.route(URL0,r=>r.fulfill({contentType:'text/html',body:h}));await p.goto(URL0);await p.waitForFunction(()=>document.getElementById('tab')?.innerHTML);await p.waitForTimeout(500);assert.deepEqual(k,[]);
+  assert.equal(await p.evaluate(async()=>{const d=document.createElement('div');d.innerHTML='<img src=x onerror="window.kotu=1">';document.body.append(d);await new Promise(r=>setTimeout(r,300));return window.kotu}),undefined);assert.equal(k.length,1)},
 async 'tanıtım turu ilk açılışta gelir, bitince bir daha açılmaz'(c){const p=await c.newPage(),h=[];p.on('pageerror',x=>h.push(x.message));await p.clock.setFixedTime(new Date(T0));await p.goto(URL0);await p.waitForSelector('#tur[open]');const s=()=>p.evaluate(()=>document.documentElement.dataset.sayfa),g=[];
   for(let n=0;n<20&&await p.isVisible('#tur');n++){await p.waitForTimeout(60);const[k,v]=await p.evaluate(()=>{const r=document.getElementById('turK').getBoundingClientRect();return[[r.top,r.bottom],innerHeight]});assert(k[0]>=0&&k[1]<=v,`kart ekrandan taşıyor: ${n}`);g.push(await s());await p.click('#turI')}
   assert.deepEqual([...new Set(g)],['ay','analiz','sabit','arac']);await p.waitForFunction(()=>document.documentElement.dataset.sayfa==='ay');await p.reload();await p.waitForFunction(()=>window.__t);await p.waitForTimeout(1200);assert.equal(await p.locator('#tur').count(),0);
