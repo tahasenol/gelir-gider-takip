@@ -11,22 +11,25 @@ function clean(s){s=s.replace(/\(.*$/,'').replace(/\b\d{1,2}\.?\s?Tak\b.*/i,'').
   const k=w.filter(x=>/^A101$/i.test(x)||!/^[A-ZK]{0,2}\.?R?\d{3,}$/.test(x)&&x.length>0);if(k.length)w=k;
   return w.map(title).join(' ').replace(/Sıgorta/g,'Sigorta').replace(/Turızm/g,'Turizm').replace(/Sanayı/g,'Sanayi').replace(/physıcıan/i,'physician').replace(/ıa\b/g,'ia').slice(0,40)||'Adsız işlem'}
 const money=s=>{s=s.replace(/\s/g,'');const m=s.match(/^(.*)[.,](\d\d)$/);return m?+(m[1].replace(/\D/g,'')+'.'+m[2]):NaN};
-const AMT=/\d{1,3}(?:\.\s?\d{3})*\s?,\s?\d\d/, DATE=/(\d\d)[.,](\d\d)[.,]\s?(20\d\d)/;
+// Binlik noktası olmayan 1234,56 da bütün okunur; yalnız son üç basamağını almak tutarı sessizce küçültürdü
+const AMT=/\d+(?:\.\s?\d{3})*\s?,\s?\d\d/, DATE=/(\d\d)[.,](\d\d)[.,]\s?(20\d\d)/;
 
 /* rows: [{date:'yyyy-mm-dd'|null, text}] → harcama satırları */
 function parse(rows){const out=[];let last=null;const ilk=rows.find(r=>r.date)?.date;for(const{date,text,kn,sup}of rows){
   const tk=text.match(/([\d.,]+)\s*TL\s*.{0,2}[sş]lemin\s*(\d+)\s*\/\s*(\d+)/i),rest=tk?text.slice(text.indexOf(tk[0])+tk[0].length):text,m=rest.match(AMT);
   const d=date||last||ilk;if(date)last=date;if(!m||!d)continue;
   const a=money(m[0]),head=tk?text.slice(0,text.indexOf(tk[0])):rest.slice(0,m.index),n=norm(head);
+  // eksi işareti, bitişik artı ya da açıklamadaki "iade" para girişini; noktasız dört basamak ve ayrı duran baş rakam eksik okunmuş tutarı düşündürür
+  const once=rest.slice(0,m.index),iade=/(^|\s)[-−–—]\s?$/.test(once)||/(^| )iade/.test(n),supheli=/^\d{4,}/.test(m[0])||/(^|\s)\d{1,3}\s$/.test(once)&&/^\d{3}\s?,/.test(m[0]);
   if(/odeme.{0,3}tesekk|hesaptan odeme|devir/.test(n)||!(a>0))continue;
   const after=rest.slice(m.index+m[0].length,m.index+m[0].length+1);
-  const x={n:clean(head),raw:head.trim(),a,d,warn:!date?'Tarihi okunamadı':/[^\s]/.test(after)?'İade olabilir':''};
+  const x={n:clean(head),raw:head.trim(),a,d,warn:!date?'Tarihi okunamadı':/[^\s]/.test(after)||iade?'İade olabilir':supheli?'Tutarı kontrol edin':''};
   if(tk&&(+tk[3]>60||+tk[2]>+tk[3]||+tk[2]<1))x.warn=x.warn||'Taksit sayısı okunamadı';else if(tk&&+tk[3]>1)x.t={i:+tk[2],n:+tk[3],a:money(tk[1])||a*tk[3]};
   if(kn)x.kn=1;if(sup)x.warn=x.warn||'Tutarı kontrol edin';out.push(x)}return out}
 
 const js=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no(new Error('Okuma bileşeni yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.'));document.head.append(s)});
 let W,tick=()=>{};
-async function worker(){if(W)return W;const txt=async u=>{const q=await fetch(u);if(!q.ok)throw new Error('Okuma bileşeni yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.');return q.text()};
+async function worker(){if(W)return W;const txt=async u=>{const q=await fetch(u).catch(()=>null);if(!q?.ok)throw new Error('Okuma bileşeni yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.');return q.text()};
   const[core,wk]=await Promise.all([txt('ocr-core.js'),txt('ocr-worker.js'),window.Tesseract||js('ocr-api.js'),window.TUR_MODEL||js('tur-model.js')]);
   // Dil modeli işçinin içine konur ve işçinin ağ erişimi kapatılır: görüntü buradan dışarı çıkamaz.
   const src=new Blob(['const M="',window.TUR_MODEL,'";self.fetch=async u=>{const d=String(u).startsWith("data:");return new Response(Uint8Array.from(atob(d?u.slice(u.indexOf(",")+1):M),c=>c.charCodeAt(0)),{headers:{"content-type":d?"application/wasm":"application/octet-stream"}})};self.XMLHttpRequest=self.WebSocket=undefined;\n',core,'\n;self.TesseractCore=self.TesseractCore||TesseractCore;\n',wk],{type:'text/javascript'});
