@@ -16,6 +16,7 @@ Telefonda çalışan sade bir gider defteri. Kayıtlar yalnızca cihazın kendi 
 | **Araçlar** | Kasa, nakit akışı, “Alabilir miyim?”, abonelik zamları, yıllık giderler, kart ekstreleri, kategori sınırları |
 
 - **Ekstre okuma:** banka uygulamasının ekran görüntüsü telefonda okunur, harcamalar kategorilere ayrılır.
+- **Banka mesajı:** Ziraat'in kart harcaması mesajı yapıştırılınca ya da iPhone Kestirmeler ile biriktirilince deftere geçer; ekstre gelince kesinleşir, ikilenmez.
 - **İade:** elle ya da ekstreden girilen iade, o ayın harcamasından düşülür.
 - **Güvenlik:** şifreli yedek, giriş kilidi, isteğe bağlı Face ID, Excel'e aktarma.
 - **Görünüm:** Mürekkep, Dolar, Altın ve Lira temaları; açık, koyu ya da saate göre.

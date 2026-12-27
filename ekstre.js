@@ -5,7 +5,7 @@ const norm=s=>s.toLocaleLowerCase('tr').replace(/[çğıöşüâî]/g,c=>'cgiosu
 const CITY=new Set('adana adiyaman afyon afyonkarahisar agri aksaray amasya ankara antalya ardahan artvin aydin balikesir bartin batman bayburt bilecik bingol bitlis bolu burdur bursa canakkale cankiri corum denizli diyarbakir duzce edirne elazig erzincan erzurum eskisehir gaziantep giresun gumushane hakkari hatay igdir isparta istanbul izmir kahramanmaras karabuk karaman kars kastamonu kayseri kilis kirikkale kirklareli kirsehir kocaeli konya kutahya malatya manisa mardin mersin mugla mus nevsehir nigde ordu osmaniye rize sakarya samsun sanliurfa siirt sinop sirnak sivas tekirdag tokat trabzon tunceli usak van yalova yozgat zonguldak trtr tr'.split(' '));
 // BÜYÜK HARF → Okunur Ad. Noktasız I, komşu ünlüye göre i ya da ı olur (ISTIKLAL → İstiklal, BALIKCI → Balıkcı)
 const title=w=>{if(/\d/.test(w)||w.length<2)return w;let o='';for(let i=0;i<w.length;i++){let c=w[i];if(c==='I'){let v='';for(let j=i-1;j>=0&&!v;j--)if(/[AEIİOÖUÜıi]/.test(o[j])||/[aeoöuü]/.test(o[j]))v=o[j];for(let j=i+1;j<w.length&&!v;j++)if(/[AEİOÖUÜ]/.test(w[j]))v=w[j].toLocaleLowerCase('tr');c=/[aıou]/.test(v)?'ı':'i'}else c=c.toLocaleLowerCase('tr');o+=c}return o[0].toLocaleUpperCase('tr')+o.slice(1)};
-function clean(s){s=s.replace(/\(.*$/,'').replace(/\b\d{1,2}\.?\s?Tak\b.*/i,'').replace(/^\W*\d\d\/\d\d\s+/,'').replace(/^[^\p{L}\d]+/u,'').replace(/^(S|[İI]YZ[İI]CO|[QO]NBPAY|PAYCELL|HEPS[İI]PAY|PAYTR|PARAM|S[İI]PAY)\s?\//i,'').replace(/(\b\d[\d.,]*\s?)?\b(USD|EUR|GBP|CHF)\b.*/,'').replace(/(\b\d[\d.,]*\s?[$€£]|[$€£]\s?\d).*/,'').replace(/(\S)\s+%\s?\d.*/,'$1').replace(/[*_|,;:!]+/g,' ').replace(/-?\b\d{4}\b-?/g,' ');
+function clean(s){s=s.replace(/\(.*$/,'').replace(/\b\d{1,2}\.?\s?Tak\b.*/i,'').replace(/^\W*\d\d\/\d\d\s+/,'').replace(/^[^\p{L}\d]+/u,'').replace(/^([SE]|[İI]YZ[İI]CO|[QO]NBPAY|PAYCELL|HEPS[İI]PAY|PAYTR|PARAM|S[İI]PAY)\s?\//i,'').replace(/(\b\d[\d.,]*\s?)?\b(USD|EUR|GBP|CHF)\b.*/,'').replace(/(\b\d[\d.,]*\s?[$€£]|[$€£]\s?\d).*/,'').replace(/(\S)\s+%\s?\d.*/,'$1').replace(/[*_|,;:!]+/g,' ').replace(/-?\b\d{4}\b-?/g,' ');
   let w=s.split(/[\s]+/).map(x=>x.replace(/^[.\-]+|[.\-]+$/g,'')).filter(Boolean);
   while(w.length>1&&CITY.has(norm(w.at(-1))))w.pop();
   const k=w.filter(x=>/^A101$/i.test(x)||!/^[A-ZK]{0,2}\.?R?\d{3,}$/.test(x)&&x.length>0);if(k.length)w=k;
@@ -33,6 +33,23 @@ function parse(rows){const out=[];let last=null;const ilk=rows.find(r=>r.date)?.
   /* Taksit satırında ilk alım tarihi yazıyorsa (görüntüdeki öteki satırlardan çok eskiyse) tarih, bu taksidin ayına taşınır */
   const duz=out.filter(x=>!x.t).map(x=>x.d).sort(),gn=s=>new Date(s)/864e5;if(duz.length>2)for(const x of out)if(x.t?.i>1&&gn(duz[0])-gn(x.d)>20){const k=+x.d.slice(0,4)*12+ +x.d.slice(5,7)-2+x.t.i,y=k/12|0,m=k%12;x.d=`${y}-${String(m+1).padStart(2,'0')}-${String(Math.min(+x.d.slice(8),new Date(y,m+1,0).getDate())).padStart(2,'0')}`}
   return out}
+
+/* Banka mesajları (Ziraat). Yalnız iki kalıp okunur: kartla yapılan işlem ve hesaptan gönderilen para. Şifre mesajı, gelen para ve tanıtım hiçbir kalıba uymaz.
+   Kart ve hesap numarası alınmaz. Kart mesajında tarih yazmaz; kestirme her mesajın başına "27 Ara 2026 14:05 |" koyar, yoksa bugün sayılır */
+const AYK='oca sub mar nis may haz tem agu eyl eki kas ara'.split(' '),DMG=/(?:(20\d\d)-(\d\d)-(\d\d)|(\d{1,2})[. ](\d{1,2}|\p{L}{3,8})[. ](20\d\d))\D{0,6}?(\d{1,2})[:.](\d\d)(?:[:.]\d\d)?\s*\|\s*/u,
+  damga=m=>{const y=m[1]||m[6],a=m[2]||(/^\d/.test(m[5])?m[5]:AYK.indexOf(norm(m[5]).slice(0,3))+1),g=m[3]||m[4];return a>=1&&a<=12&&g>=1&&g<=31?{d:[y,...[a,g].map(x=>String(x).padStart(2,'0'))].join('-'),z:m[7].padStart(2,'0')+':'+m[8]}:null},
+  // yer alanının sonunda, boşluklarla ayrılmış ve kısaltılmış şehir durur: "MAVI KAFE     ISTANB"
+  yer=s=>{s=s.trim().replace(/^(.{3,}\S)\s{2,}\S[^]*$/,'$1');const w=s.split(/\s+/),k=norm(w.at(-1));if(w.length>1&&k.length>4&&[...CITY].some(c=>c.startsWith(k)))w.pop();return clean(w.join(' '))};
+function mesaj(t,bugun){const out=[],yerleri=[],gor=new Set;let red=0;t=t.replace(/\u00a0/g,' ');
+  const once=i=>{const m=t.slice(Math.max(0,i-60),i).match(new RegExp(DMG.source+'$','u'));return m&&damga(m)},
+    koy=(x,i,s)=>{yerleri.push(i);if(s){x.d=s.d;x.z=s.d+' '+s.z;const k=x.z+'|'+x.a+'|'+x.n;if(gor.has(k))return;gor.add(k)}else{x.d=bugun;x.tar=1}out.push(x)};
+  for(const m of t.matchAll(/(?:SON 4 HANES[Iİ] \S+ OLAN )?KARTINIZLA\s+([\d.,]+)\s*([A-Z]{2,3})\s+TUTARINDA\s+([^]{2,70}?)\s+ADLI\s+F[Iİ]RMADA\s?\/\s?KURUMDA\s+([^.|]{3,60})/gi)){const son=norm(m[4]),a=money(m[1]);
+    if(/yapil(ama|mam|mad)|gerceklesme|gerceklestirileme|redded|onaylanma|yetersiz/.test(son)){red++;yerleri.push(m.index);continue}if(!(a>0))continue;
+    const b=m[2].toUpperCase();koy({n:yer(m[3]),raw:m[3].trim(),a,warn:/\b(iade|iptal)/.test(son)?'İade olabilir':'',...(b!=='TL'&&b!=='TRY'&&{dv:b.toLowerCase()})},m.index,once(m.index))}
+  for(const m of t.matchAll(/(\d\d)\.(\d\d)\.(20\d\d)\s+saat\s+(\d\d:\d\d).{0,3}de\s+\S+\s+(?:ek\s+)?nolu\s+hesab[iı]n[iı]zdan\s+(?:FAST|EFT|HAVALE)\s+ile\s+([^]{2,120}?)\s+TR\d\d\S*\s+hesab[iı]na\s+([\d.,]+)\s*TL\s+aktar/gi)){const a=money(m[6]),n=m[5].replace(/\s+(sanayi|ticaret|limited|anonim|[sş]irketi|san|tic|ltd|[sş]ti|a\.?[sş])\b\.?/gi,'');
+    if(a>0)koy({n:clean(n),raw:n,a,hv:1,warn:'Hesaptan gönderildi'},m.index,{d:`${m[3]}-${m[2]}-${m[1]}`,z:m[4]})}
+  const D=[...t.matchAll(new RegExp(DMG.source,'gu'))],missed=D.filter((m,i)=>{const p=m.index,q=D[i+1]?.index??t.length;return!yerleri.some(y=>y>=p&&y<q)&&!/[sş]ifre/i.test(t.slice(p,q))}).length;
+  return{items:out,red,missed}}
 
 const js=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no(new Error('Okuma bileşeni yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.'));document.head.append(s)});
 let W,tick=()=>{};
@@ -67,4 +84,4 @@ async function read(file,on){const w=await worker();let img;try{img=await create
   base=.8;let debt=null;if(top>h*10){const C=(await w.recognize(crop(img,IW*.42,0,IW*.45,top,zt))).data;for(const l of C.lines){const n=norm(l.text),t=/borcu\s+t/.test(n)&&l.text.match(/(\d[\d.]*\s?,\s?\d\d)/);if(t){debt=money(t[1]);break}}}
   const paid=lines.filter(l=>ODE.test(norm(l.text))).map(l=>l.y);
   on(1);img.close();return{items:parse(got),debt,missed:rows.filter(r=>!r.used&&!paid.some(y=>Math.abs(y-r.y)<h*.75)).length}}
-return{read,parse,clean,norm}})();
+return{read,parse,mesaj,clean,norm}})();
