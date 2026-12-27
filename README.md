@@ -12,10 +12,11 @@ Telefonda çalışan sade bir gider defteri. Kayıtlar yalnızca cihazın kendi 
 | --- | --- |
 | **Ay** | Gün gün harcama, logolu takvim, 0-100 denge puanı, tutarları gizleme, maaşa kadar günlük harcanabilir tutar, döviz, altın ve borsa şeridi |
 | **Analiz** | Kategorilerin payı ve önceki döneme göre farkı, en çok harcanan yerler, son 12 ayın seyri, enflasyondan arındırılmış yıl özeti |
-| **Sabit** | Kira, fatura, abonelik ve taksitler; sıradaki ödeme ve kalan taksit borcu |
+| **Sabit** | Kira, fatura, abonelik ve taksitler; sıradaki ödeme, kalan taksit borcu, taksidi erken kapatma |
 | **Araçlar** | Kasa, nakit akışı, “Alabilir miyim?”, abonelik zamları, yıllık giderler, kart ekstreleri, kategori sınırları |
 
 - **Ekstre okuma:** banka uygulamasının ekran görüntüsü telefonda okunur, harcamalar kategorilere ayrılır.
+- **İade:** elle ya da ekstreden girilen iade, o ayın harcamasından düşülür.
 - **Güvenlik:** şifreli yedek, giriş kilidi, isteğe bağlı Face ID, Excel'e aktarma.
 - **Görünüm:** Mürekkep, Dolar, Altın ve Lira temaları; açık, koyu ya da saate göre.
 
@@ -30,7 +31,7 @@ Bağlantıya telefondan ilk kez dokunana uygulama, telefonuna ve tarayıcısına
 
 ## Geliştirme
 
-Kurulu uygulama dosyaları önbellekten açar. Kod değişince `sw.js` içindeki sürüm (`N`) artırılmalıdır, yoksa yenilik telefonlara ulaşmaz.
+Kurulu uygulama dosyaları önbellekten açar. Yayın sırasında `surum.mjs`, `sw.js` içindeki sürüme (`N`) dosyaların özetini ekler; kod değişince yenilik telefonlara kendiliğinden ulaşır.
 
 Kurlar her gün `kur.py` ile yenilenir (kaynaklar: npm `@fawazahmed0/currency-api`, hisseler için Yahoo Finance, TÜFE için TCMB).
 

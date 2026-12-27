@@ -5,7 +5,7 @@ const norm=s=>s.toLocaleLowerCase('tr').replace(/[çğıöşüâî]/g,c=>'cgiosu
 const CITY=new Set('adana adiyaman afyon afyonkarahisar agri aksaray amasya ankara antalya ardahan artvin aydin balikesir bartin batman bayburt bilecik bingol bitlis bolu burdur bursa canakkale cankiri corum denizli diyarbakir duzce edirne elazig erzincan erzurum eskisehir gaziantep giresun gumushane hakkari hatay igdir isparta istanbul izmir kahramanmaras karabuk karaman kars kastamonu kayseri kilis kirikkale kirklareli kirsehir kocaeli konya kutahya malatya manisa mardin mersin mugla mus nevsehir nigde ordu osmaniye rize sakarya samsun sanliurfa siirt sinop sirnak sivas tekirdag tokat trabzon tunceli usak van yalova yozgat zonguldak trtr tr'.split(' '));
 // BÜYÜK HARF → Okunur Ad. Noktasız I, komşu ünlüye göre i ya da ı olur (ISTIKLAL → İstiklal, BALIKCI → Balıkcı)
 const title=w=>{if(/\d/.test(w)||w.length<2)return w;let o='';for(let i=0;i<w.length;i++){let c=w[i];if(c==='I'){let v='';for(let j=i-1;j>=0&&!v;j--)if(/[AEIİOÖUÜıi]/.test(o[j])||/[aeoöuü]/.test(o[j]))v=o[j];for(let j=i+1;j<w.length&&!v;j++)if(/[AEİOÖUÜ]/.test(w[j]))v=w[j].toLocaleLowerCase('tr');c=/[aıou]/.test(v)?'ı':'i'}else c=c.toLocaleLowerCase('tr');o+=c}return o[0].toLocaleUpperCase('tr')+o.slice(1)};
-function clean(s){s=s.replace(/\(.*$/,'').replace(/\b\d{1,2}\.?\s?Tak\b.*/i,'').replace(/^\W*\d\d\/\d\d\s+/,'').replace(/^[^\p{L}\d]+/u,'').replace(/^(S|[İI]YZ[İI]CO|[QO]NBPAY|PAYCELL|HEPS[İI]PAY|PAYTR|PARAM|S[İI]PAY)\s?\//i,'').replace(/\bUSD\s[\d.]+.*/,'').replace(/[*_|,;:!]+/g,' ').replace(/-?\b\d{4}\b-?/g,' ');
+function clean(s){s=s.replace(/\(.*$/,'').replace(/\b\d{1,2}\.?\s?Tak\b.*/i,'').replace(/^\W*\d\d\/\d\d\s+/,'').replace(/^[^\p{L}\d]+/u,'').replace(/^(S|[İI]YZ[İI]CO|[QO]NBPAY|PAYCELL|HEPS[İI]PAY|PAYTR|PARAM|S[İI]PAY)\s?\//i,'').replace(/(\b\d[\d.,]*\s?)?\b(USD|EUR|GBP|CHF)\b.*/,'').replace(/(\b\d[\d.,]*\s?[$€£]|[$€£]\s?\d).*/,'').replace(/(\S)\s+%\s?\d.*/,'$1').replace(/[*_|,;:!]+/g,' ').replace(/-?\b\d{4}\b-?/g,' ');
   let w=s.split(/[\s]+/).map(x=>x.replace(/^[.\-]+|[.\-]+$/g,'')).filter(Boolean);
   while(w.length>1&&CITY.has(norm(w.at(-1))))w.pop();
   const k=w.filter(x=>/^A101$/i.test(x)||!/^[A-ZK]{0,2}\.?R?\d{3,}$/.test(x)&&x.length>0);if(k.length)w=k;
@@ -14,18 +14,25 @@ const money=s=>{s=s.replace(/\s/g,'');const m=s.match(/^(.*)[.,](\d\d)$/);return
 // Binlik noktası olmayan 1234,56 da bütün okunur; yalnız son üç basamağını almak tutarı sessizce küçültürdü
 const AMT=/\d+(?:\.\s?\d{3})*\s?,\s?\d\d/, DATE=/(\d\d)[.,](\d\d)[.,]\s?(20\d\d)/;
 
+/* Kart borcunun ödenmesi harcama değildir. ODE kesin olanlar atlanır; ODE2 benzeyenler seçilmeden gösterilir */
+const ODE=/odeme.{0,14}tesekk|hesaptan odeme|(borc|bakiye|donem|onceki).{0,14}(devir|devreden)|(devir|devreden).{0,4}(borc|bakiye)|^devir$/,ODE2=/otomatik odeme|kredi karti odeme|kart odemesi|borc odeme|(sube|internet|mobil|atm).{0,12} odeme|^odeme(niz)?$/;
+/* Satırdaki lira tutarı: döviz ve yüzde olarak yazılan sayılar geçilir. Ardından daha büyük bir tutar geliyorsa hangisinin doğru olduğu bilinemez, kullanıcıya sorulur */
+const tutar=s=>{const l=[...s.matchAll(new RegExp(AMT,'g'))].filter(m=>!/(^|[^\d\s])\s*([$€£%]|\b(USD|EUR|GBP|CHF))\s?$/i.test(s.slice(0,m.index))&&!/^\s?([$€£%]|(USD|EUR|GBP|CHF)\b)/i.test(s.slice(m.index+m[0].length)));return{m:l[0],cok:l.slice(1).some(x=>money(x[0])>money(l[0][0]))}};
 /* rows: [{date:'yyyy-mm-dd'|null, text}] → harcama satırları */
 function parse(rows){const out=[];let last=null;const ilk=rows.find(r=>r.date)?.date;for(const{date,text,kn,sup}of rows){
-  const tk=text.match(/([\d.,]+)\s*TL\s*.{0,2}[sş]lemin\s*(\d+)\s*\/\s*(\d+)/i),rest=tk?text.slice(text.indexOf(tk[0])+tk[0].length):text,m=rest.match(AMT);
+  const tk=text.match(/([\d.,]+)\s*TL\s*.{0,2}[sş]lemin\s*(\d+)\s*\/\s*(\d+)/i),rest=tk?text.slice(text.indexOf(tk[0])+tk[0].length):text,{m,cok}=tutar(rest);
   const d=date||last||ilk;if(date)last=date;if(!m||!d)continue;
   const a=money(m[0]),head=tk?text.slice(0,text.indexOf(tk[0])):rest.slice(0,m.index),n=norm(head);
   // eksi işareti, bitişik artı ya da açıklamadaki "iade" para girişini; noktasız dört basamak ve ayrı duran baş rakam eksik okunmuş tutarı düşündürür
-  const once=rest.slice(0,m.index),iade=/(^|\s)[-−–—]\s?$/.test(once)||/(^| )iade/.test(n),supheli=/^\d{4,}/.test(m[0])||/(^|\s)\d{1,3}\s$/.test(once)&&/^\d{3}\s?,/.test(m[0]);
-  if(/odeme.{0,3}tesekk|hesaptan odeme|devir/.test(n)||!(a>0))continue;
+  const once=rest.slice(0,m.index),iade=/(^|\s)[-−–—]\s?$/.test(once)||/(^| )iade/.test(n),supheli=cok||/^\d{4,}/.test(m[0])||/(^|\s)\d{1,3}\s$/.test(once)&&/^\d{3}\s?,/.test(m[0]);
+  if(ODE.test(n)||!(a>0))continue;
   const after=rest.slice(m.index+m[0].length,m.index+m[0].length+1);
-  const x={n:clean(head),raw:head.trim(),a,d,warn:!date?'Tarihi okunamadı':/[^\s]/.test(after)||iade?'İade olabilir':supheli?'Tutarı kontrol edin':''};
+  const x={n:clean(head),raw:head.trim(),a,d,warn:ODE2.test(n)?'Kart ödemesi olabilir':!date?'Tarihi okunamadı':/[^\s]/.test(after)||iade?'İade olabilir':supheli?'Tutarı kontrol edin':''};
   if(tk&&(+tk[3]>60||+tk[2]>+tk[3]||+tk[2]<1))x.warn=x.warn||'Taksit sayısı okunamadı';else if(tk&&+tk[3]>1)x.t={i:+tk[2],n:+tk[3],a:money(tk[1])||a*tk[3]};
-  if(kn)x.kn=1;if(sup)x.warn=x.warn||'Tutarı kontrol edin';out.push(x)}return out}
+  if(kn)x.kn=1;if(sup)x.warn=x.warn||'Tutarı kontrol edin';out.push(x)}
+  /* Taksit satırında ilk alım tarihi yazıyorsa (görüntüdeki öteki satırlardan çok eskiyse) tarih, bu taksidin ayına taşınır */
+  const duz=out.filter(x=>!x.t).map(x=>x.d).sort(),gn=s=>new Date(s)/864e5;if(duz.length>2)for(const x of out)if(x.t?.i>1&&gn(duz[0])-gn(x.d)>20){const k=+x.d.slice(0,4)*12+ +x.d.slice(5,7)-2+x.t.i,y=k/12|0,m=k%12;x.d=`${y}-${String(m+1).padStart(2,'0')}-${String(Math.min(+x.d.slice(8),new Date(y,m+1,0).getDate())).padStart(2,'0')}`}
+  return out}
 
 const js=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no(new Error('Okuma bileşeni yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.'));document.head.append(s)});
 let W,tick=()=>{};
@@ -58,6 +65,6 @@ async function read(file,on){const w=await worker();let img;try{img=await create
   got.unshift(...(await bant(Math.max(0,top-adim*3),top,rows[0].y,-1)).reverse());got.push(...await bant(bot,Math.min(IH,bot+adim*3),rows.at(-1).y,1));
   // 3) üst başlıktaki Dönem Borcu: okunan satırların sağlaması için
   base=.8;let debt=null;if(top>h*10){const C=(await w.recognize(crop(img,IW*.42,0,IW*.45,top,zt))).data;for(const l of C.lines){const n=norm(l.text),t=/borcu\s+t/.test(n)&&l.text.match(/(\d[\d.]*\s?,\s?\d\d)/);if(t){debt=money(t[1]);break}}}
-  const paid=lines.filter(l=>/odeme.{0,3}tesekk|hesaptan odeme/.test(norm(l.text))).map(l=>l.y);
+  const paid=lines.filter(l=>ODE.test(norm(l.text))).map(l=>l.y);
   on(1);img.close();return{items:parse(got),debt,missed:rows.filter(r=>!r.used&&!paid.some(y=>Math.abs(y-r.y)<h*.75)).length}}
 return{read,parse,clean,norm}})();

@@ -38,7 +38,7 @@ def tufe():
     s = html.unescape(re.sub(r'<[^>]+>', ' ', s)); n = lambda x: float(x.replace(',', '.'))
     m = {f'{y}-{a}': n(k) for a, y, _, k in re.findall(r'\b(\d\d)-(20\d\d)\s+(-?\d+[.,]\d+)\s+(-?\d+[.,]\d+)', s)}
     assert len(m) > 24 and all(-5 < x < 25 for x in m.values()), f'tablo okunamadı ({len(m)} satır)'
-    return dict(sorted(m.items())[-72:])
+    return {k: v for k, v in m.items() if k >= '2015-01'}
 
 (once, o), (gun, v) = sorted((oku(p) for p in sys.argv[1:3]), key=lambda x: x[0])
 assert gun > once and all(abs(v[k] / o[k] - 1) < .35 for k in ('usd', 'eur', 'gau', 'btc')), 'şüpheli değişim'
@@ -47,7 +47,7 @@ try:
 except Exception:
     eski, j0 = {}, {}
 try:
-    tf = tufe()
+    tf = dict(sorted({**j0.get('tufe', {}), **tufe()}.items()))
 except Exception as e:
     print('TÜFE alınamadı', repr(e)[:200]); tf = j0.get('tufe', {})
 d = {k: [v[k], o[k]] for k in v}
@@ -55,7 +55,9 @@ for a, s in (ABD | BIST).items():
     x = hisse(s) or eski.get(a)   # alınamayan hissede son bilinen değer, kendi tarihiyle kalır
     if x: d[a] = x
     time.sleep(.3)
+# her ayın son bilinen döviz kuru: uygulama aylarca açılmazsa dövizli aboneliğin geçmiş ayları kendi kuruyla yazılır
+ay = {**j0.get('ay', {}), gun[:7]: [v[k] for k in ('usd', 'eur', 'gbp')]}
 L = ('usd', 'gau', 'btc')         # v ve o: önbellekteki eski sayfa sürümü için
 with open(sys.argv[3], 'w', encoding='utf8') as f:
-    f.write('/* Kaynak: npm @fawazahmed0/currency-api ve Yahoo Finance */\nconst PIYASA=' + json.dumps({'gun': gun, 'v': [v[k] for k in L], 'once': once, 'o': [o[k] for k in L], 'd': d, 'tufe': tf}) + ';\n')
+    f.write('/* Kaynak: npm @fawazahmed0/currency-api ve Yahoo Finance */\nconst PIYASA=' + json.dumps({'gun': gun, 'v': [v[k] for k in L], 'once': once, 'o': [o[k] for k in L], 'd': d, 'tufe': tf, 'ay': ay}) + ';\n')
 print(gun, d, list(tf.items())[-3:])
